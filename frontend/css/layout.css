@@ -6,11 +6,12 @@ header {
   background: white;
   border-bottom: 1px solid var(--border);
   height: var(--bar);
-  padding: 0 3%;
+  padding: 0 clamp(10px, 1.25vw, 22px);
+  gap: 8px;
   z-index: 5;
 }
 header .brand { font-size: 24px; }
-.profile { margin-left: auto; font-weight: 600; }
+.profile { margin-left: auto; font-weight: 600; gap: 9px; }
 .profile svg { width: 40px; height: 40px; padding: 9px; background: var(--sage); border-radius: 50%; }
 #menu { display: grid; place-items: center; width: 44px; height: 44px; }
 aside {
@@ -18,7 +19,7 @@ aside {
   inset: var(--bar) auto 0 0;
   width: min(var(--rail), 88vw);
   background: var(--forest);
-  padding: 36px 16px 24px;
+  padding: 20px 10px 16px;
   display: flex;
   flex-direction: column;
   overflow: auto;
@@ -52,4 +53,123 @@ main > * { max-width: 1160px; margin-inline: auto; }
   main { padding: 24px 14px; }
   .admin .brand { display: none; }
   .intro { margin-bottom: 22px; }
+}
+@media (min-width: 760px) {
+  .app main { padding-top: clamp(12px, 2.4dvh, 32px); }
+  .intro p { margin-top: 5px; }
+  .intro::before { margin-bottom: 4px; }
+}
+@media (min-width: 760px) and (max-height: 790px) {
+  .app main { padding-top: 12px; }
+  .intro::before { display: none; }
+}
+@media (min-width: 760px) and (max-height: 690px) {
+  .app main { padding-top: 8px; }
+}
+
+/* The interior shell is loaded only on signed-in pages. */
+@font-face {
+  font-family: InteriorCormorant;
+  src: url("../assets/fonts/cormorant-garamond-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: block;
+}
+.app, .admin {
+  --display: InteriorCormorant, Georgia, serif;
+  --laurel: url("../assets/images/branding/laurel.svg");
+  --brass: #e3bd78;
+  --panel: #142d22;
+  --grain: repeating-linear-gradient(92deg,#ffe6a804 0 1px,transparent 1px 4px);
+  --binding: inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--cream);
+}
+:is(.app,.admin) header {
+  background: var(--grain),linear-gradient(100deg,#11291e,var(--forest) 44%,#11291e);
+  box-shadow: inset 0 -4px #12271b,inset 0 -5px #d7af6359,0 3px 12px #20160533;
+}
+:is(.app,.admin) .profile { padding-left: 18px; border-left: 1px solid #c1944d66; }
+.app #menu { color: var(--brass); }
+.app aside {
+  background: var(--grain),radial-gradient(ellipse at top,#2b4834,transparent 66%),var(--panel);
+  padding: 20px 14px 16px;
+  box-shadow: inset -5px 0 #0f2019,inset -6px 0 var(--gold),inset -10px 0 #162e21,inset -11px 0 #c1944d66,5px 0 18px #120f0822;
+}
+.app aside nav::before,.app aside nav::after {
+  content: "";
+  display: block;
+  height: 38px;
+  background: var(--laurel) center/144px auto no-repeat;
+  margin: 0 6px 18px 0;
+}
+.app aside nav::after { transform: rotate(180deg); margin-top: 18px; opacity: .65; }
+.app aside a { padding-inline: 14px; letter-spacing: .015em; }
+.app aside a:hover { background-color: #ffe2a315; color: #ffe3ae; }
+.app aside a[aria-current] {
+  background: #0e251ab3;
+  color: #ffdf9e;
+  box-shadow: inset 0 0 0 1px #c1944da6,inset 0 0 0 4px #12271c,inset 0 0 0 5px #c1944d44;
+}
+.app aside a[aria-current] svg { filter: drop-shadow(0 0 5px #ffc45866); }
+.app main,.admin main {
+  min-height: calc(100dvh - var(--bar));
+  isolation: isolate;
+  background: var(--ivory);
+}
+.app main > :not(dialog) { animation: arrive .32s ease-out; }
+@keyframes arrive { from { opacity: .78; } }
+.app main .intro::before { background: var(--laurel) center/contain no-repeat; width: 150px; }
+.app main .product { box-shadow: 0 5px 14px #48301917; border-color: #c5ad81; }
+.app main .product:hover { box-shadow: 0 6px 20px #9c743139; border-color: var(--gold); }
+.app main .caption { background-color: var(--paper); border-top: 3px double var(--cream); }
+.app main .chip:hover { border-color: var(--gold); }
+.app main .chip:has(:checked):hover { background: var(--forest); }
+.app main .button:hover:not(:disabled) { box-shadow: 0 0 12px #dcac5366,inset 0 0 0 1px var(--gold); }
+:is(.app,.admin) main .summary .card {
+  background: var(--paper); border-block: 3px double var(--gold);
+  border-radius: 14px;
+}
+@media (max-height: 665px) {
+  .app aside nav::before,.app aside nav::after { display:none; }
+}
+@media (max-width: 1100px) {
+  .app aside { padding-inline: 8px 12px; }
+  .app aside a { gap: 9px; padding-inline: 10px; }
+}
+@media (max-width: 540px) {
+  :is(.app,.admin) .profile { border: 0; padding: 0; }
+}
+
+/* Fixed layers keep snow behind the controls and independent of page length. */
+:is(.app,.admin) main::before,
+:is(.app,.admin) main::after {
+  content: "";
+  position: fixed;
+  inset: var(--bar) 0 0;
+  pointer-events: none;
+  z-index: -1;
+}
+:is(.app,.admin) main::before {
+  background: url("../assets/images/branding/mist.webp") center bottom / 100% 100% no-repeat;
+  opacity: .52;
+}
+:is(.app,.admin) main::after {
+  background-image: radial-gradient(circle at 22% 10%,#fff9 1px,transparent 2px),
+    radial-gradient(circle at 76% 54%,#fffc 1px,transparent 1.7px);
+  background-size: 171px 191px,129px 147px;
+  opacity: .55;
+  animation: snow 36s linear infinite;
+}
+@media (min-width: 901px) {
+  .app:not(.collapsed) main::before, .app:not(.collapsed) main::after { left: var(--rail); }
+}
+.app main:not(:has(.welcome)) :is(.intro h1,.intro p,.columns > label,.columns > section > h2,.favorites h2,.recommendation > section > h2,#empty-closet) {
+  color: var(--ink);
+}
+.app main:not(:has(.welcome)) .intro::before {
+  filter: brightness(.78);
+}
+@media (max-aspect-ratio: 1/1) {
+  :is(.app,.admin) main::before {
+    background-size: auto 100%;
+    background-position: left bottom;
+  }
 }

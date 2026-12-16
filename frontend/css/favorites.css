@@ -9,3 +9,5 @@
 @media (max-width: 680px) {
   .favorites .stack { grid-template-columns: 1fr; }
 }
+.favorites h2 { border-bottom: 3px double var(--gold); padding-bottom: 8px; }
+.app .favorites .product { box-shadow: var(--binding),var(--shadow); }

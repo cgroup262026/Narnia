@@ -1,6 +1,7 @@
 .closet-head, .choose span, .options { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .closet-head { justify-content: space-between; flex-wrap: wrap; }
 .closet-head .intro { margin-bottom: 0; flex: 1; }
+.closet-head .button, .choices .chip { border-radius: 10px; }
 .choices { justify-content: center; margin: 26px auto; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 12px; text-align: left; }
 dt { font-weight: 600; }
@@ -17,3 +18,35 @@ dd { margin: 0; }
   .closet-head .intro { order: -1; flex-basis: 100%; }
   .closet-head .button { padding-inline: 10px; }
 }
+
+.product button.trash:not(.heart,.worn) {
+  position: absolute;
+  inset: 12px auto auto 12px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: white;
+  color: #913846;
+}
+.product .trash svg { width: 19px; height: 19px; }
+.product button.trash:not(.heart,.worn):hover { background: #ffeff2; border-color: #bb7988; }
+#delete-item p { overflow-wrap: anywhere; }
+body #confirm-delete { background: #932e40; border-color: #932e40; }
+body #confirm-delete:hover { background: #771c30; }
+#item-editor label { text-align: left; margin-block: 10px; }
+.item-actions { display: flex; justify-content: center; gap: 10px; margin-top: 18px; }
+.item-actions .button { padding-inline: 12px; }
+#empty-closet { text-align: center; }
+#look .slot { padding: 12px; background: var(--ivory); border: 1px solid var(--cream); margin-bottom: 8px; }
+#look .choose span { color: var(--walnut); }
+#look .options button { background: white; border-radius: 4px; }
+#look .options button:hover { border-color: var(--gold); }
+.app .closet-head .button { border: 1px solid var(--gold); }
+.app #look { background: var(--paper); }
+#look .slot { border-left: 3px double var(--gold); }
+#look .slot:has(.choose img) { background: white; }
+#look .slot:has(.choose[aria-expanded=true]) { box-shadow: 0 0 12px #c1944d4a; }

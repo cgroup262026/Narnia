@@ -23,3 +23,8 @@ td:last-child, th:last-child { text-align: right; }
   td button { margin-block: 2px; }
   td:last-child { width: 84px; }
 }
+.admin .admin-layout > .card { box-shadow: var(--binding),var(--shadow); border-radius: 14px; }
+.admin table thead { background: #f4ecdc; }
+.admin .row { border-left: 2px solid var(--gold); border-radius: 12px; }
+.admin header .logout { color: var(--ivory); }
+

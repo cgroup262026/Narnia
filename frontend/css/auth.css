@@ -1,17 +1,57 @@
 .auth {
   display: grid;
+  grid-template-columns: 100%;
   place-items: center;
-  min-height: 100vh;
+  position: relative;
+  isolation: isolate;
   min-height: 100dvh;
-  padding: 38px 16px;
-  background: url("../assets/images/branding/sprig.svg") bottom left / min(31vw,450px) auto no-repeat,
-    radial-gradient(ellipse at top right, #d9e5d8, transparent 57%),
-    radial-gradient(ellipse at bottom left, #d5e3d3, transparent 54%), var(--ivory);
+  padding: 16px 0;
+  /* Blend the two sides behind the form so both door edges stay visible. */
+  --scene-width: clamp(84vw, min(150lvh, 210vw - 1260px), 114vw);
+  --door: clamp(4vw, 30vw - 305px, 12vw);
+  background: var(--portal) right calc(var(--door) - 30vw) top / 143vw 100lvh no-repeat fixed var(--forest);
 }
-.auth main { width: min(100%,456px); text-align: center; }
+.auth::before, .door-frame {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  height: 100lvh;
+}
+.auth::before, .door-frame::before {
+  background: var(--portal) calc(var(--door) - var(--scene-width) * .255) top / var(--scene-width) 100% no-repeat;
+}
+.auth::before {
+  mask-image: linear-gradient(to right, black 41%, transparent 53%);
+}
+/* Mirror only the carved panel, ending the blend before the lantern. */
+.door-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: scaleX(-1);
+  mask-image: linear-gradient(to right, black var(--door), transparent calc(var(--door) + 5vw));
+}
+.auth main {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  width: min(94%, 500px);
+  text-align: center;
+  padding: clamp(12px, 2vw, 22px);
+  background: rgb(20 49 32 / 58%);
+  border: 1px solid #e4c48888;
+  border-radius: 10px;
+}
+.auth .brand { justify-content: center; text-shadow: 0 2px 6px #122719; }
+.auth .brand::before { display:none; }
 .auth .brand { font-size: clamp(34px,6vw,48px); padding-left: .2em; }
-.ornament { margin: 10px auto 24px; }
-.auth .card { padding: clamp(24px,5vw,46px); box-shadow: 0 20px 60px #28493914; border-radius: 24px; }
+.ornament { margin: 4px auto 14px; color: #edcb8f; }
+.auth .card {
+  padding: clamp(24px,5vw,46px);
+  background-color: rgb(255 253 248 / 70%);
+  --muted: #353c32;
+}
 .auth h1 { font-size: clamp(26px,4vw,34px); }
 .auth label { text-align: left; }
 .auth p { margin: -10px 0 6px; }
@@ -21,7 +61,7 @@
 .auth a:not(.button), .auth button { text-decoration: underline; text-underline-offset: 4px; font-size: .92rem; }
 .auth .columns { gap: 14px; }
 .auth .columns label { min-width: 0; }
-.register main { width: min(100%,560px); }
+.register main { width: min(94%, 55vw, 604px); }
 .passwords { display: grid; gap: inherit; }
 
 @media (min-width: 681px) and (max-height: 950px) {
@@ -44,5 +84,24 @@
     margin-top: 3px;
     min-height: 40px;
     padding-block: 6px;
+  }
+}
+@media (max-height: 800px) {
+  .auth:not(.register) .card { padding-block: 26px; gap: 16px; }
+}
+/* On phones the complete scene fits above the form. */
+@media (max-width: 999px), (max-aspect-ratio: 4/5) {
+  .auth, .auth.register {
+    --door: 25.5vw;
+    --scene-width: 100vw;
+    background: var(--forest);
+    padding-top: min(59vw, 52svh);
+    align-items: start;
+  }
+  .register main { width: min(94%, 604px); }
+  .auth::before, .door-frame {
+    position: absolute;
+    height: min(67vw, 59svh);
+    mask-image: linear-gradient(black 86%, transparent);
   }
 }

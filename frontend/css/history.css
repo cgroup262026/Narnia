@@ -1,2 +1,5 @@
 .columns { margin-bottom: 26px; }
 .product p { display: flex; justify-content: space-between; margin-bottom: 14px; font-weight: 600; }
+.app main .columns { border-block-start: 3px double var(--gold); padding-top: 20px; }
+.app main .product p { font: 600 20px var(--display); color: var(--walnut); }
+.columns label :is(input,select) { color: var(--ink); text-shadow: none; }

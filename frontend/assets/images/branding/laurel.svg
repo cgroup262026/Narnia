@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 48" fill="none" stroke="#c1944d" stroke-width="1.25">
+ <g id="stem">
+  <path d="M98 37Q79 17 50 24T3 23M73 23Q54 14 43 17M45 25Q38 30 25 32M84 27Q67 27 61 36"/>
+  <path d="M74 22Q63 9 57 9Q60 18 74 22ZM61 21Q51 9 39 11Q42 16 61 21ZM53 24Q39 16 30 20Q37 26 53 24ZM74 29Q55 26 48 35Q61 35 74 29ZM39 28Q29 39 17 36Q26 30 39 28Z"/>
+  <circle cx="59" cy="38" r="2"/><circle cx="15" cy="20" r="2"/>
+ </g>
+ <use href="#stem" transform="translate(200) scale(-1 1)"/>
+ <path d="M100 6L106 21L100 36L94 21Z"/><path d="M100 15L102 21L100 27L98 21Z" fill="#c1944d"/>
+</svg>

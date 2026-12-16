@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Home | NARNIA</title>
+  <link rel="preload" href="../assets/fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/layout.css">
@@ -30,20 +31,22 @@
   </aside>
   <button class="shade" aria-label="Close navigation" tabindex="-1"></button>
   <main>
-    <div class="intro"><h1>Hi User! Welcome to your magical closet!</h1></div>
-    <section id="dashboard">
-      <h2>So... What do we wear today?</h2>
-      <div class="actions">
-        <a class="card" href="recommendation.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3Q11 13 20 13 11 14 10 23 9 14 1 13 9 12 10 3ZM19 1v7m-3-3h6"/></svg>Find me what to wear</a>
-        <a class="card" href="favorites.html#looks"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z"/></svg>My Favorite Looks</a>
-        <a class="card" href="add-item.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>Add new item</a>
-      </div>
-    </section>
-    <a class="card" id="empty" href="add-item.html" hidden>
-      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>
-      Let's begin our magical journey!
-      <p>Click here to add the first item to your wardrobe.</p>
-    </a>
+    <div class="welcome">
+      <div class="intro"><h1><span>Hi User!</span> Welcome to your magical closet!</h1></div>
+      <section id="dashboard">
+        <h2>So... What do we wear today?</h2>
+        <div class="actions">
+          <a class="card" href="recommendation.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3Q11 13 20 13 11 14 10 23 9 14 1 13 9 12 10 3ZM19 1v7m-3-3h6"/></svg>Find me what to wear</a>
+          <a class="card" href="favorites.html#looks"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z"/></svg>My Favorite Looks</a>
+          <a class="card" href="add-item.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>Add new item</a>
+        </div>
+      </section>
+      <a class="card" id="empty" href="add-item.html" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>
+        Let's begin our magical journey!
+        <p>Click here to add the first item to your wardrobe.</p>
+      </a>
+    </div>
   </main>
 </body>
 </html>
