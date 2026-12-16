@@ -1,0 +1,11 @@
+.favorites { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; }
+#looks { scroll-margin-top: 90px; }
+.product { padding-top: 44px; }
+.product > img { height: 210px; }
+@media (max-width: 1020px) {
+  .favorites { grid-template-columns: 1fr; }
+  .favorites .stack { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 680px) {
+  .favorites .stack { grid-template-columns: 1fr; }
+}

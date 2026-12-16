@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Statistics | NARNIA</title>
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/statistics.css">
+  <script defer src="../js/common.js"></script>
+  <script defer src="../js/navigation.js"></script>
+  <script defer src="../js/statistics.js"></script>
+</head>
+<body class="app">
+  <header>
+    <button id="menu" aria-label="Toggle navigation" aria-controls="sidebar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button><span class="brand">NARNIA</span>
+    <span class="profile">User<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0ZM4 21a8 8 0 0 1 16 0"/></svg></span>
+  </header>
+  <aside id="sidebar">
+    <nav>
+      <a href="home.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>Home</a>
+      <a href="my-closet.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6a3 3 0 1 1 3 3v2L2 18q-1 2 1 2h18q2 0 1-2L12 11"/></svg>My Closet</a>
+      <a href="favorites.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z"/></svg>My Favorites</a>
+      <a href="recommendation.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3Q11 13 20 13 11 14 10 23 9 14 1 13 9 12 10 3ZM19 1v7m-3-3h6"/></svg>Recommendation</a>
+      <a href="history.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2"/></svg>History</a>
+      <a href="statistics.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V11h3v9zm7 0V4h3v16zm7 0V8h3v12z"/></svg>Statistics</a>
+    </nav>
+    <a class="logout" href="../index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H3v16h7m-2-8h14m-5-5 5 5-5 5"/></svg>Log Out</a>
+  </aside>
+  <button class="shade" aria-label="Close navigation" tabindex="-1"></button>
+  <main>
+    <div class="intro"><h1>Your Wardrobe in Numbers</h1><p>Discover your style habits and the hidden gems in your wardrobe!</p></div>
+    <div role="group" aria-label="Time period">
+      <div class="choices">
+      <label class="chip"><input type="radio" name="period" value="This Month">This Month</label>
+      <label class="chip"><input type="radio" name="period" value="Last 3 Months">Last 3 Months</label>
+      <label class="chip"><input type="radio" name="period" value="All Time" checked>All Time</label>
+    </div>
+    </div>
+    <!-- Only usage metrics will depend on the period. All counts are static here. -->
+    <div class="summary">
+      <div class="card"><strong>36</strong>Total Items</div>
+      <div class="card"><strong>12</strong>Favorite Looks</div>
+      <div class="card"><strong>24</strong>Outfits Worn</div>
+    </div>
+    <div class="columns">
+      <section>
+        <h2>Most Worn Items</h2>
+        <div class="card">
+          <div><strong>Blue Jeans</strong><p>12 wears</p></div>
+          <button class="button secondary" data-item="jeans" aria-haspopup="dialog">Style this item</button>
+        </div>
+        <div class="card">
+          <div><strong>White Shirt</strong><p>10 wears</p></div>
+          <button class="button secondary" data-item="shirt" aria-haspopup="dialog">Style this item</button>
+        </div>
+        <div class="card">
+          <div><strong>Black Sneakers</strong><p>8 wears</p></div>
+          <button class="button secondary" data-item="sneakers" aria-haspopup="dialog">Style this item</button>
+        </div>
+      </section>
+      <section>
+        <h2>Least Worn Items</h2>
+        <div class="card">
+          <div><strong>Pink Blazer</strong><p>0 wears</p></div>
+          <button class="button secondary" data-item="blazer" aria-haspopup="dialog">Style this item</button>
+        </div>
+        <div class="card">
+          <div><strong>Green Skirt</strong><p>1 wear</p></div>
+          <button class="button secondary" data-item="skirt" aria-haspopup="dialog">Style this item</button>
+        </div>
+        <div class="card">
+          <div><strong>Denim Jacket</strong><p>3 wears</p></div>
+          <button class="button secondary" data-item="jacket" aria-haspopup="dialog">Style this item</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <dialog id="stylist" aria-labelledby="question" aria-describedby="item-name">
+    <button class="close" aria-label="Close dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    <h2 id="question">Who’s going to style it?</h2>
+    <p id="item-name"></p>
+    <div class="stylist-actions">
+      <a class="button" id="us">Us</a>
+      <a class="button secondary" id="you">You</a>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 230">
+  <defs><linearGradient id="fabric"><stop stop-color="#254e82"/><stop offset=".32" stop-color="#90bbe2"/><stop offset=".65" stop-color="#90bbe2"/><stop offset="1" stop-color="#254e82"/></linearGradient></defs>
+  <g fill="url(#fabric)" stroke="#254e82" stroke-width="1.8" stroke-linejoin="round"><path d="M54 70 104 55 151 204 96 216Z"/><path d="M91 60 151 63 80 201 28 174Z"/><path d="M40 49Q108 4 184 53L170 98Q116 83 77 114Z"/><path d="M51 66Q105 29 175 72M42 153 87 176M96 192 142 180" fill="none" stroke="#e8dbb5" stroke-width="5"/></g>
+</svg>

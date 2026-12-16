@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 230">
+  <defs>
+    <linearGradient id="cloth">
+      <stop stop-color="#426485"/>
+      <stop offset=".44" stop-color="#91b2ca"/>
+      <stop offset="1" stop-color="#496e91"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#354e68" stroke-width="1.6" stroke-linejoin="round" fill="url(#cloth)">
+    <path d="M82 25 41 39 9 187 37 194 61 93 51 205 105 207 110 192 115 207 169 205 159 93 183 194 211 187 179 39 138 25Z"/>
+    <path d="M46 69H174M56 186H164M105 45V202M116 45V202M60 76H94V106L77 114 60 106ZM126 76H160V106L143 114 126 106Z"/>
+    <path d="M82 25 90 14H130L138 25 144 56 110 38 76 56Z"/>
+    <g fill="#d8ba84">
+      <circle cx="110" cy="60" r="3"/>
+      <circle cx="110" cy="88" r="3"/>
+      <circle cx="110" cy="116" r="3"/>
+      <circle cx="110" cy="144" r="3"/>
+      <circle cx="110" cy="172" r="3"/>
+      <circle cx="110" cy="199" r="3"/>
+    </g>
+  </g>
+</svg>

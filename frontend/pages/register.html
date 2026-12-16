@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tell us something about yourself... | NARNIA</title>
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/auth.css">
+
+</head>
+<body class="auth register">
+  
+  <main>
+    <div class="brand">NARNIA</div>
+    <div class="ornament" aria-hidden="true">✦</div>
+    <section class="card stack">
+      <h1>Tell us something about yourself...</h1>
+      <!-- Navigation only until Cognito integration. Fields are never submitted. -->
+      <div class="columns">
+        <label>First Name<input type="text"></label>
+        <label>Last Name<input type="text"></label>
+        <label>Gender<select><option value="" disabled selected>Select gender</option><option>Male</option><option>Female</option></select></label>
+        <label>Date of Birth<input type="date"></label>
+      </div>
+      <label>Email<input type="email"></label>
+      <div class="passwords">
+        <label>Password<input type="password"></label>
+        <label>Confirm Password<input type="password"></label>
+      </div>
+      <a class="button" href="home.html?view=empty">Subscribe</a>
+    </section>
+  </main>
+</body>
+</html>

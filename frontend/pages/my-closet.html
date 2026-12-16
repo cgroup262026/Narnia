@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Closet | NARNIA</title>
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/my-closet.css">
+  <script defer src="../js/common.js"></script>
+  <script defer src="../js/navigation.js"></script>
+  <script defer src="../js/my-closet.js"></script>
+</head>
+<body class="app">
+  <header>
+    <button id="menu" aria-label="Toggle navigation" aria-controls="sidebar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button><span class="brand">NARNIA</span>
+    <span class="profile">User<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0ZM4 21a8 8 0 0 1 16 0"/></svg></span>
+  </header>
+  <aside id="sidebar">
+    <nav>
+      <a href="home.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>Home</a>
+      <a href="my-closet.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6a3 3 0 1 1 3 3v2L2 18q-1 2 1 2h18q2 0 1-2L12 11"/></svg>My Closet</a>
+      <a href="favorites.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z"/></svg>My Favorites</a>
+      <a href="recommendation.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3Q11 13 20 13 11 14 10 23 9 14 1 13 9 12 10 3ZM19 1v7m-3-3h6"/></svg>Recommendation</a>
+      <a href="history.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2"/></svg>History</a>
+      <a href="statistics.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V11h3v9zm7 0V4h3v16zm7 0V8h3v12z"/></svg>Statistics</a>
+    </nav>
+    <a class="logout" href="../index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H3v16h7m-2-8h14m-5-5 5 5-5 5"/></svg>Log Out</a>
+  </aside>
+  <button class="shade" aria-label="Close navigation" tabindex="-1"></button>
+  <main>
+    <div class="closet-head">
+      <a class="button secondary" href="add-item.html">Add new item<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></a>
+      <div class="intro"><h1>My Wardrobe</h1><p>Every item has its place, and every outfit begins here!</p></div>
+      <button class="button" id="build">Build a Look</button>
+    </div>
+    <div role="group" aria-label="Category">
+      <div class="choices">
+      <label class="chip"><input type="radio" name="category" value="Tops">Tops</label>
+      <label class="chip"><input type="radio" name="category" value="Bottoms">Bottoms</label>
+      <label class="chip"><input type="radio" name="category" value="Shoes">Shoes</label>
+      <label class="chip"><input type="radio" name="category" value="Bags">Bags</label>
+      <label class="chip"><input type="radio" name="category" value="Dresses">Dresses</label>
+      <label class="chip"><input type="radio" name="category" value="Jumpsuits">Jumpsuits</label>
+      <label class="chip"><input type="radio" name="category" value="Outerwear">Outerwear</label>
+      <label class="chip"><input type="radio" name="category" value="Sweaters">Sweaters</label>
+      <label class="chip"><input type="radio" name="category" value="Activewear">Activewear</label>
+    </div>
+    </div>
+    <div class="grid">
+      <article class="card product">
+        <button class="heart" aria-label="Favorite" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z"/></svg></button>
+        <button class="details" data-category="Bottoms → Jeans" data-color="Light Blue" data-style="Casual">
+          <img src="../assets/images/clothing/jeans.png" alt="Light Blue Cargo Jeans">
+          <span class="caption">Light Blue Cargo Jeans</span>
+        </button>
+      </article>
+      <article class="card product">
+        <button class="heart" aria-label="Favorite" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z"/></svg></button>
+        <button class="details" data-category="Tops" data-color="Brown" data-style="Casual">
+          <img src="../assets/images/clothing/tee.png" alt="Brown T-shirt">
+          <span class="caption">Brown T-shirt</span>
+        </button>
+      </article>
+      <article class="card product">
+        <button class="heart" aria-label="Favorite" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z"/></svg></button>
+        <button class="details" data-category="Shoes" data-color="Black" data-style="Sporty">
+          <img src="../assets/images/clothing/sneakers.png" alt="Black Sneakers">
+          <span class="caption">Black Sneakers</span>
+        </button>
+      </article>
+      <article class="card product">
+        <button class="heart" aria-label="Favorite" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z"/></svg></button>
+        <button class="details" data-category="Tops" data-color="White" data-style="Business Casual">
+          <img src="../assets/images/clothing/shirt.svg" alt="White Shirt">
+          <span class="caption">White Shirt</span>
+        </button>
+      </article>
+      <article class="card product">
+        <button class="heart" aria-label="Favorite" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z"/></svg></button>
+        <button class="details" data-category="Bottoms" data-color="Green" data-style="Classic">
+          <img src="../assets/images/clothing/skirt.svg" alt="Green Skirt">
+          <span class="caption">Green Skirt</span>
+        </button>
+      </article>
+      <article class="card product">
+        <button class="heart" aria-label="Favorite" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z"/></svg></button>
+        <button class="details" data-category="Bags" data-color="Brown" data-style="Vintage">
+          <img src="../assets/images/clothing/bag.svg" alt="Brown Bag">
+          <span class="caption">Brown Bag</span>
+        </button>
+      </article>
+    </div>
+    <dialog id="details" aria-label="Item details">
+      <button class="close" aria-label="Close dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+      <img alt="">
+      <dl>
+        <dt>Item Name</dt><dd id="name"></dd>
+        <dt>Category</dt><dd id="category"></dd>
+        <dt>Color</dt><dd id="color"></dd>
+        <dt>Style</dt><dd id="style"></dd>
+        <dt>Season</dt><dd>Winter, Spring, Fall, Summer</dd>
+      </dl>
+    </dialog>
+    <dialog id="look" aria-labelledby="look-title">
+      <button class="close" aria-label="Close dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+      <button class="heart" aria-label="Favorite" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z"/></svg></button>
+      <h2 id="look-title">My Look</h2>
+      <section class="slot" data-slot="tops">
+        <button class="choose" aria-expanded="false">
+          <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg> Select Tops</span>
+          <span hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16 17 3l4 4-13 13-5 1zM14 6l4 4"/></svg> Replace Tops</span>
+        </button>
+        <div class="options" hidden>
+          <button><img src="../assets/images/clothing/tee.png" alt="Brown T-shirt">Brown T-shirt</button>
+          <button><img src="../assets/images/clothing/shirt.svg" alt="White Shirt">White Shirt</button>
+        </div>
+      </section>
+      <section class="slot" data-slot="bottoms">
+        <button class="choose" aria-expanded="false">
+          <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg> Select Bottoms</span>
+          <span hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16 17 3l4 4-13 13-5 1zM14 6l4 4"/></svg> Replace Bottoms</span>
+        </button>
+        <div class="options" hidden>
+          <button><img src="../assets/images/clothing/jeans.png" alt="Light Blue Cargo Jeans">Light Blue Cargo Jeans</button>
+          <button><img src="../assets/images/clothing/skirt.svg" alt="Green Skirt">Green Skirt</button>
+        </div>
+      </section>
+      <section class="slot" data-slot="shoes">
+        <button class="choose" aria-expanded="false">
+          <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg> Select Shoes</span>
+          <span hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16 17 3l4 4-13 13-5 1zM14 6l4 4"/></svg> Replace Shoes</span>
+        </button>
+        <div class="options" hidden>
+          <button><img src="../assets/images/clothing/sneakers.png" alt="Black Sneakers">Black Sneakers</button>
+          <button><img src="../assets/images/clothing/flat.svg" alt="Pink Flats">Pink Flats</button>
+        </div>
+      </section>
+      <section class="slot" data-slot="accessories">
+        <button class="choose" aria-expanded="false">
+          <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg> Select Accessories</span>
+          <span hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16 17 3l4 4-13 13-5 1zM14 6l4 4"/></svg> Replace Accessories</span>
+        </button>
+        <div class="options" hidden>
+          <button><img src="../assets/images/clothing/bag.svg" alt="Brown Bag">Brown Bag</button>
+          <button><img src="../assets/images/clothing/scarf.svg" alt="Blue Scarf">Blue Scarf</button>
+        </div>
+      </section>
+      <!-- Outfit service will handle saving. -->
+      <button class="button" disabled>Save Look</button>
+    </dialog>
+  </main>
+</body>
+</html>

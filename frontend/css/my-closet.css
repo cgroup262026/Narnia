@@ -1,0 +1,19 @@
+.closet-head, .choose span, .options { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.closet-head { justify-content: space-between; flex-wrap: wrap; }
+.closet-head .intro { margin-bottom: 0; flex: 1; }
+.choices { justify-content: center; margin: 26px auto; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 12px; text-align: left; }
+dt { font-weight: 600; }
+dd { margin: 0; }
+#look .heart { left: 12px; }
+.slot { border-top: 1px solid var(--border); padding: 10px 0; }
+.choose { width: 100%; min-height: 78px; color: var(--forest); }
+.choose:hover, .options button:hover { background: var(--ivory); }
+.slot img { height: 100px; }
+.options button { width: 48%; border: 1px solid var(--border); border-radius: 10px; padding: 6px; font-size: .88rem; }
+#look .button { margin-top: 10px; }
+@media (max-width: 740px) {
+  .closet-head { justify-content: center; }
+  .closet-head .intro { order: -1; flex-basis: 100%; }
+  .closet-head .button { padding-inline: 10px; }
+}

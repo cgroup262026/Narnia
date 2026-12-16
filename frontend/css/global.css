@@ -1,0 +1,42 @@
+:root {
+  --ivory: #f8f7f2;
+  --forest: #294b3b;
+  --sage: #dfe9de;
+  --gold: #b79757;
+  --ink: #253c31;
+  --muted: #56685e;
+  --border: #d6dfd5;
+  --shadow: 0 8px 28px #263e3010;
+  --radius: 18px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--ivory);
+  font: 16px/1.5 "Segoe UI", Arial, sans-serif;
+}
+h1, h2, h3, p { margin: 0; }
+h1, h2, .brand { font-family: Georgia, serif; font-weight: 400; line-height: 1.16; }
+h1 { font-size: clamp(1.9rem, 3.4vw, 2.8rem); text-wrap: balance; }
+h2 { font-size: 1.5rem; margin-bottom: 18px; }
+p { color: var(--muted); }
+a { color: var(--forest); text-underline-offset: 4px; }
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: none; padding: 0; cursor: pointer; }
+button:disabled { cursor: default; }
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+img { display: block; width: 100%; object-fit: contain; }
+:focus-visible { outline: 3px solid #96732b; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.brand { letter-spacing: .2em; }
+.intro { text-align: center; margin-bottom: 34px; }
+.intro p { margin-top: 12px; }
+.intro::before, .ornament {
+  content: "✦";
+  display: block;
+  width: 116px;
+  margin: 0 auto 12px;
+  color: var(--gold);
+  background: linear-gradient(90deg, currentColor 35%, transparent 35% 65%, currentColor 65%) center / 100% 1px no-repeat;
+}

@@ -1,0 +1,24 @@
+#dashboard, #empty { max-width: 850px; margin-top: 7vh; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.actions a, #empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 175px;
+  text-align: center;
+  font: 24px Georgia,serif;
+  text-decoration: none;
+  transition: transform .2s;
+}
+.actions a:hover, #empty:hover { transform: translateY(-4px); border-color: var(--gold); }
+.actions a:first-child { background: var(--forest); color: white; }
+.actions a:first-child svg { color: #e6ca91; }
+.actions a:last-child, #empty { grid-area: 1 / 2 / 3; background: var(--sage); min-height: 310px; }
+.card svg { width: 42px; height: 42px; stroke-width: 1.3; }
+#empty p { font: 16px/1.5 "Segoe UI",sans-serif; }
+@media (max-width: 650px) {
+  .actions { grid-template-columns: 1fr; }
+  .actions a:last-child { grid-area: auto; min-height: 175px; }
+}
