@@ -1,0 +1,38 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "PassDeploymentRoleOnlyToCloudFormation",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::ACCOUNT_ID:role/NarniaDeploymentRole",
+      "Condition": {"StringEquals": {"iam:PassedToService": "cloudformation.amazonaws.com"}}
+    },
+    {
+      "Sid": "ListWebsiteFiles",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::narnia-static-*",
+      "Condition": {"StringEquals": {"s3:ResourceAccount": "ACCOUNT_ID"}}
+    },
+    {
+      "Sid": "PublishWebsiteFiles",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:AbortMultipartUpload"],
+      "Resource": "arn:aws:s3:::narnia-static-*/*",
+      "Condition": {"StringEquals": {"s3:ResourceAccount": "ACCOUNT_ID"}}
+    },
+    {
+      "Sid": "RefreshNarniaWebsiteCache",
+      "Effect": "Allow",
+      "Action": "cloudfront:CreateInvalidation",
+      "Resource": "arn:aws:cloudfront::ACCOUNT_ID:distribution/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "narnia",
+          "aws:ResourceTag/DeploymentStack": "narnia"
+        }
+      }
+    }
+  ]
+}

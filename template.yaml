@@ -1,0 +1,275 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: NARNIA private wardrobe in us-east-1
+Parameters:
+  CloudflareSecretArn:
+    Type: String
+    Default: ''
+    Description: Optional Secrets Manager ARN for Workers AI credentials. Empty saves original photos.
+    AllowedPattern: '^$|arn:aws:secretsmanager:us-east-1:[0-9]{12}:secret:[a-zA-Z0-9/_+=.@-]+'
+  StyleModel:
+    Type: String
+    Default: amazon.nova-lite-v1:0
+Conditions:
+  UseCloudflare: !Not [!Equals [!Ref CloudflareSecretArn, '']]
+Globals:
+  Function:
+    Runtime: python3.12
+    PermissionsBoundary: !Sub 'arn:aws:iam::${AWS::AccountId}:policy/NarniaLambdaBoundary'
+    CodeUri: backend/
+    MemorySize: 512
+    Environment:
+      Variables:
+        TABLE: !Ref Records
+        BUCKET: !Sub 'narnia-${AWS::AccountId}-${AWS::Region}-${AWS::StackName}'
+Resources:
+  Pool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolTags: {Project: narnia, DeploymentStack: !Ref AWS::StackName}
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      UsernameConfiguration: {CaseSensitive: false}
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+  WebClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref Pool
+      GenerateSecret: false
+      PreventUserExistenceErrors: ENABLED
+      ExplicitAuthFlows: [ALLOW_USER_PASSWORD_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      ReadAttributes: [email, email_verified, given_name, family_name, gender, birthdate]
+      WriteAttributes: [email, given_name, family_name, gender, birthdate]
+  Admins:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      UserPoolId: !Ref Pool
+      GroupName: Admins
+  Records:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      TimeToLiveSpecification: {AttributeName: expires, Enabled: true}
+      AttributeDefinitions:
+        - {AttributeName: pk, AttributeType: S}
+        - {AttributeName: sk, AttributeType: S}
+      KeySchema:
+        - {AttributeName: pk, KeyType: HASH}
+        - {AttributeName: sk, KeyType: RANGE}
+  Static:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+  Access:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-site'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+  Site:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      Tags:
+        - {Key: Project, Value: narnia}
+        - {Key: DeploymentStack, Value: !Ref AWS::StackName}
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: frontend
+            DomainName: !GetAtt Static.RegionalDomainName
+            OriginAccessControlId: !Ref Access
+            S3OriginConfig: {OriginAccessIdentity: ''}
+        DefaultCacheBehavior:
+          TargetOriginId: frontend
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+  StaticPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Static
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: cloudfront.amazonaws.com}
+            Action: s3:GetObject
+            Resource: !Sub '${Static.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Site}'
+  Photos:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub 'narnia-${AWS::AccountId}-${AWS::Region}-${AWS::StackName}'
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: [!Sub 'https://${Site.DomainName}']
+            AllowedMethods: [POST, GET]
+            AllowedHeaders: ['*']
+      LifecycleConfiguration:
+        Rules:
+          - Id: originals
+            Status: Enabled
+            Prefix: source/
+            ExpirationInDays: 7
+  Requests:
+    Type: AWS::Logs::LogGroup
+    Properties: {RetentionInDays: 7}
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      Name: narnia-api
+      Tags: {Project: narnia}
+      PropagateTags: true
+      AccessLogSettings:
+        DestinationArn: !GetAtt Requests.Arn
+        Format: '{"request":"$context.requestId","status":"$context.status","route":"$context.routeKey"}'
+      DefaultRouteSettings: {ThrottlingBurstLimit: 30, ThrottlingRateLimit: 15}
+      CorsConfiguration:
+        AllowOrigins: [!Sub 'https://${Site.DomainName}']
+        AllowHeaders: [authorization, content-type]
+        AllowMethods: [GET, POST, PATCH, DELETE, OPTIONS]
+      Auth:
+        DefaultAuthorizer: Cognito
+        Authorizers:
+          Cognito:
+            IdentitySource: '$request.header.Authorization'
+            JwtConfiguration:
+              issuer: !Sub 'https://cognito-idp.${AWS::Region}.amazonaws.com/${Pool}'
+              audience: [!Ref WebClient]
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: app.handler
+      Timeout: 29
+      Environment:
+        Variables:
+          POOL: !Ref Pool
+          STYLIST: !Ref StyleModel
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem, dynamodb:Query]
+              Resource: !GetAtt Records.Arn
+            - Effect: Allow
+              Action: [s3:PutObject, s3:DeleteObject]
+              Resource: !Sub '${Photos.Arn}/source/*'
+            - Effect: Allow
+              Action: [s3:GetObject, s3:DeleteObject]
+              Resource: !Sub '${Photos.Arn}/product/*'
+            - Effect: Allow
+              Action: [cognito-idp:ListUsers, cognito-idp:AdminGetUser, cognito-idp:AdminEnableUser, cognito-idp:AdminDisableUser, cognito-idp:AdminDeleteUser]
+              Resource: !GetAtt Pool.Arn
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !Sub 'arn:aws:bedrock:${AWS::Region}::foundation-model/${StyleModel}'
+      Events:
+        GETwardrobe:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: GET, Path: '/wardrobe'}
+        POSTuploads:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: POST, Path: '/uploads'}
+        GETjobs:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: GET, Path: '/jobs/{id}'}
+        PATCHitems:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: PATCH, Path: '/items/{id}'}
+        DELETEitems:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: DELETE, Path: '/items/{id}'}
+        POSTlooks:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: POST, Path: '/looks'}
+        POSTrecommendations:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: POST, Path: '/recommendations'}
+        GETadmin:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: GET, Path: '/admin'}
+        POSTadmin:
+          Type: HttpApi
+          Properties: {ApiId: !Ref Api, Method: POST, Path: '/admin'}
+  Worker:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: worker.handler
+      Timeout: 210
+      EventInvokeConfig: {MaximumRetryAttempts: 1, MaximumEventAgeInSeconds: 300}
+      Environment:
+        Variables:
+          CLOUDFLARE_SECRET_ARN: !Ref CloudflareSecretArn
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:UpdateItem, dynamodb:PutItem, dynamodb:ConditionCheckItem]
+              Resource: !GetAtt Records.Arn
+            - Effect: Allow
+              Action: [s3:GetObject, s3:DeleteObject]
+              Resource: !Sub 'arn:aws:s3:::narnia-${AWS::AccountId}-${AWS::Region}-${AWS::StackName}/source/*'
+            - Effect: Allow
+              Action: [s3:PutObject, s3:DeleteObject]
+              Resource: !Sub 'arn:aws:s3:::narnia-${AWS::AccountId}-${AWS::Region}-${AWS::StackName}/product/*'
+            - !If
+              - UseCloudflare
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref CloudflareSecretArn
+              - !Ref AWS::NoValue
+      Events:
+        Uploaded:
+          Type: S3
+          Properties:
+            Bucket: !Ref Photos
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules:
+                  - {Name: prefix, Value: source/}
+  ApiLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${ApiFunction}'
+      RetentionInDays: 7
+  WorkerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${Worker}'
+      RetentionInDays: 7
+Outputs:
+  OriginAccessControlId:
+    Value: !Ref Access
+  Url:
+    Value: !Sub 'https://${Site.DomainName}'
+  Distribution:
+    Value: !Ref Site
+  FrontendBucket:
+    Value: !Ref Static
+  PhotoBucket:
+    Value: !Ref Photos
+  ApiUrl:
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.amazonaws.com'
+  ClientId:
+    Value: !Ref WebClient
+  PoolId:
+    Value: !Ref Pool
+  AccessLogs:
+    Value: !Ref Requests

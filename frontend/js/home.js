@@ -1,3 +1,5 @@
-const emptyPreview = new URLSearchParams(location.search).get('view') === 'empty';
-document.querySelector('#empty').hidden = !emptyPreview;
-document.querySelector('#dashboard').hidden = emptyPreview;
+function render({items,name}) {
+  $('h1 span').textContent = 'Hi '+name+'!';
+  $('#empty').hidden = !!items.length;
+  $('#dashboard').hidden = !items.length;
+}

@@ -10,14 +10,16 @@
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/admin.css">
 
+  <script defer src="../config.js"></script>
+  <script defer src="../js/common.js"></script>
+  <script defer src="../js/admin.js"></script>
 </head>
 <body class="admin">
   <header>
     <a class="logout" href="../index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H3v16h7m-2-8h14m-5-5 5 5-5 5"/></svg>Log Out</a><span class="brand">NARNIA</span>
     <span class="profile">Administrator<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0ZM4 21a8 8 0 0 1 16 0"/></svg></span>
   </header>
-  <main>
-    <!-- Future admin service actions are intentionally disabled. -->
+  <main hidden>
     <div class="admin-layout">
       <div>
         <div class="summary">
@@ -29,28 +31,11 @@
           <section>
             <h2>Categories Management</h2>
             <div class="row"><span>Tops</span><button disabled>Edit</button><button disabled>Delete</button></div>
-            <div class="row"><span>Bottoms</span><button disabled>Edit</button><button disabled>Delete</button></div>
-            <div class="row"><span>Dresses</span><button disabled>Edit</button><button disabled>Delete</button></div>
-            <div class="row"><span>Jumpsuits</span><button disabled>Edit</button><button disabled>Delete</button></div>
-            <div class="row"><span>Outerwear</span><button disabled>Edit</button><button disabled>Delete</button></div>
-            <div class="row"><span>Sweaters</span><button disabled>Edit</button><button disabled>Delete</button></div>
-            <div class="row"><span>Shoes</span><button disabled>Edit</button><button disabled>Delete</button></div>
-            <div class="row"><span>Bags</span><button disabled>Edit</button><button disabled>Delete</button></div>
-            <div class="row"><span>Activewear</span><button disabled>Edit</button><button disabled>Delete</button></div>
             <button class="add" aria-label="Add category" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></button>
           </section>
           <section>
             <h2>Styles Management</h2>
             <div class="row"><span>Casual</span><button disabled>Edit</button><button disabled>Delete</button></div>
-            <div class="row"><span>Classic</span><button disabled>Edit</button><button disabled>Delete</button></div>
-            <div class="row"><span>Elegant</span><button disabled>Edit</button><button disabled>Delete</button></div>
-            <div class="row"><span>Formal</span><button disabled>Edit</button><button disabled>Delete</button></div>
-            <div class="row"><span>Minimalist</span><button disabled>Edit</button><button disabled>Delete</button></div>
-            <div class="row"><span>Streetwear</span><button disabled>Edit</button><button disabled>Delete</button></div>
-            <div class="row"><span>Sporty</span><button disabled>Edit</button><button disabled>Delete</button></div>
-            <div class="row"><span>Vintage</span><button disabled>Edit</button><button disabled>Delete</button></div>
-            <div class="row"><span>Bohemian</span><button disabled>Edit</button><button disabled>Delete</button></div>
-            <div class="row"><span>Business Casual</span><button disabled>Edit</button><button disabled>Delete</button></div>
             <button class="add" aria-label="Add style" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></button>
           </section>
         </div>
@@ -62,31 +47,6 @@
           <tbody>
             <tr>
               <th scope="row"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0ZM4 21a8 8 0 0 1 16 0"/></svg> User1</th>
-              <td>Active</td>
-              <td><button disabled>Block</button> <button disabled>Delete</button></td>
-            </tr>
-            <tr>
-              <th scope="row"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0ZM4 21a8 8 0 0 1 16 0"/></svg> User2</th>
-              <td>Active</td>
-              <td><button disabled>Block</button> <button disabled>Delete</button></td>
-            </tr>
-            <tr>
-              <th scope="row"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0ZM4 21a8 8 0 0 1 16 0"/></svg> User3</th>
-              <td>Blocked</td>
-              <td><button disabled>Unblock</button> <button disabled>Delete</button></td>
-            </tr>
-            <tr>
-              <th scope="row"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0ZM4 21a8 8 0 0 1 16 0"/></svg> User4</th>
-              <td>Active</td>
-              <td><button disabled>Block</button> <button disabled>Delete</button></td>
-            </tr>
-            <tr>
-              <th scope="row"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0ZM4 21a8 8 0 0 1 16 0"/></svg> User5</th>
-              <td>Blocked</td>
-              <td><button disabled>Unblock</button> <button disabled>Delete</button></td>
-            </tr>
-            <tr>
-              <th scope="row"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0ZM4 21a8 8 0 0 1 16 0"/></svg> User6</th>
               <td>Active</td>
               <td><button disabled>Block</button> <button disabled>Delete</button></td>
             </tr>

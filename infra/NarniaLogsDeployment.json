@@ -1,0 +1,40 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ManageNarniaLogGroups",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup", "logs:DeleteLogGroup",
+        "logs:PutRetentionPolicy", "logs:DeleteRetentionPolicy",
+        "logs:ListTagsForResource", "logs:TagResource", "logs:UntagResource",
+        "logs:ListTagsLogGroup", "logs:TagLogGroup", "logs:UntagLogGroup"
+      ],
+      "Resource": [
+        "arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:narnia-Requests-*",
+        "arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/lambda/narnia-ApiFunction-*",
+        "arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/lambda/narnia-Worker-*"
+      ]
+    },
+    {
+      "Sid": "InspectRegionalLogConfiguration",
+      "Effect": "Allow",
+      "Action": [
+        "logs:DescribeLogGroups", "logs:DescribeResourcePolicies",
+        "logs:GetLogDelivery", "logs:ListLogDeliveries"
+      ],
+      "Resource": "*",
+      "Condition": {"StringEquals": {"aws:RequestedRegion": "us-east-1"}}
+    },
+    {
+      "Sid": "ConfigureHttpApiLogDelivery",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogDelivery", "logs:UpdateLogDelivery",
+        "logs:DeleteLogDelivery", "logs:PutResourcePolicy"
+      ],
+      "Resource": "*",
+      "Condition": {"StringEquals": {"aws:RequestedRegion": "us-east-1"}}
+    }
+  ]
+}

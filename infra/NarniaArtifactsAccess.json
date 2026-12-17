@@ -1,0 +1,29 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CreateDeploymentBucket",
+      "Effect": "Allow",
+      "Action": "s3:CreateBucket",
+      "Resource": "arn:aws:s3:::narnia-deploy-ACCOUNT_ID-us-east-1",
+      "Condition": {
+        "StringEquals": { "aws:RequestedRegion": "us-east-1" },
+        "Null": { "s3:LocationConstraint": "true" }
+      }
+    },
+    {
+      "Sid": "InspectDeploymentBucket",
+      "Effect": "Allow",
+      "Action": ["s3:GetBucketLocation", "s3:ListBucket"],
+      "Resource": "arn:aws:s3:::narnia-deploy-ACCOUNT_ID-us-east-1",
+      "Condition": { "StringEquals": { "s3:ResourceAccount": "ACCOUNT_ID" } }
+    },
+    {
+      "Sid": "UploadDeploymentFiles",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:AbortMultipartUpload"],
+      "Resource": "arn:aws:s3:::narnia-deploy-ACCOUNT_ID-us-east-1/narnia/*",
+      "Condition": { "StringEquals": { "s3:ResourceAccount": "ACCOUNT_ID" } }
+    }
+  ]
+}

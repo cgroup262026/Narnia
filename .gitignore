@@ -1,0 +1,6 @@
+.aws-sam/
+__pycache__/
+frontend/config.js
+samconfig.toml
+.venv/
+node_modules/

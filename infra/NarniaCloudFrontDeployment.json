@@ -1,0 +1,61 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CreateOriginAccessControl",
+      "Effect": "Allow",
+      "Action": "cloudfront:CreateOriginAccessControl",
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadOriginAccessControls",
+      "Effect": "Allow",
+      "Action": ["cloudfront:GetOriginAccessControl", "cloudfront:GetOriginAccessControlConfig"],
+      "Resource": "arn:aws:cloudfront::ACCOUNT_ID:origin-access-control/*"
+    },
+    {
+      "Sid": "CreateTaggedDistribution",
+      "Effect": "Allow",
+      "Action": "cloudfront:CreateDistribution",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "narnia",
+          "aws:RequestTag/DeploymentStack": "narnia"
+        }
+      }
+    },
+    {
+      "Sid": "TagDistributionOnCreation",
+      "Effect": "Allow",
+      "Action": "cloudfront:TagResource",
+      "Resource": "arn:aws:cloudfront::ACCOUNT_ID:distribution/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "narnia",
+          "aws:RequestTag/DeploymentStack": "narnia"
+        },
+        "StringEqualsIfExists": {
+          "aws:ResourceTag/Project": "narnia",
+          "aws:ResourceTag/DeploymentStack": "narnia"
+        }
+      }
+    },
+    {
+      "Sid": "ManageTaggedDistribution",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:GetDistribution", "cloudfront:GetDistributionConfig",
+        "cloudfront:UpdateDistribution", "cloudfront:DeleteDistribution",
+        "cloudfront:ListTagsForResource", "cloudfront:TagResource"
+      ],
+      "Resource": "arn:aws:cloudfront::ACCOUNT_ID:distribution/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "narnia",
+          "aws:ResourceTag/DeploymentStack": "narnia"
+        }
+      }
+    }
+  ]
+}
