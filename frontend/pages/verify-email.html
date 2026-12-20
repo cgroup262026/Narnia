@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify Email | NARNIA</title>
+  <link rel="preload" href="../assets/fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/auth.css">
+
+  <script defer src="../config.js"></script>
+  <script defer src="../js/common.js"></script>
+  <script defer src="../js/auth.js"></script>
+</head>
+<body class="auth">
+  <div class="door-frame" aria-hidden="true"></div>
+  <main>
+    <div class="brand">NARNIA</div>
+    <div class="ornament" aria-hidden="true">&#10022;</div>
+    <form class="card stack">
+      <h1>Verify your email</h1>
+      <p>Enter the latest code sent to your email. If it hasn't arrived, check your spam folder or choose Resend Code.</p>
+      <label>Email<input type="email" name="email" autocomplete="email" required></label>
+      <label>Verification Code<input type="text" name="code" autocomplete="one-time-code" required></label>
+      <button class="button" type="submit">Verify Email</button>
+      <button id="resend-code" type="button">Resend Code</button>
+      <a href="../index.html">Back to login</a>
+      <a href="register.html">Use a different email? Back to registration</a>
+    </form>
+  </main>
+</body>
+</html>

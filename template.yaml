@@ -41,6 +41,13 @@ Resources:
         - email
       AutoVerifiedAttributes:
         - email
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: true
       UsernameConfiguration:
         CaseSensitive: false
       AccountRecoverySetting:

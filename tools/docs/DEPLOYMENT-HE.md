@@ -120,6 +120,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\tools\publish.ps
 
 ## 4. בדיקת הפריסה הבסיסית
 
+- בדף ההרשמה נסו `asdasd`: צריכה להופיע רשימת הדרישות החסרות מתחת לסיסמאות, בלי בקשת SignUp ובלי מעבר לדף האימות. הדרישות הן 8–256 תווים, אות אנגלית גדולה וקטנה, ספרה וסימן מיוחד, ללא רווחים, והתאמה לאישור הסיסמה. תבנית ה־Stack מגדירה במפורש את דרישות האורך המינימלי וארבעת סוגי התווים גם ב־Cognito; השינוי בשרת מחייב פריסת תשתית.
 - הירשמו עם כתובת דוא״ל נגישה, הזינו את הקוד, התחברו ופתחו My Closet. מצופה ארון ריק. ב־F12 → Network חפשו wardrobe עם סטטוס 200 ועם items ו־looks ריקים.
 - בדקו התנתקות, התחברות מחדש ושחזור סיסמה. נסו משתמש שני בחלון פרטי. [מכסת הדוא״ל המובנית של Cognito](https://docs.aws.amazon.com/cognito/latest/developerguide/quotas.html) היא 50 הודעות ביום לחשבון. גם שליחה חוזרת ואיפוס צורכים הודעות. פצלו הרשמה של 50 נבדקים לימים שונים או הגדירו SES מראש ובדקו עלויות.
 - ודאו שבקשה בלי אסימון מוחזרת עם 401. הפקודות הבאות אינן שולחות פרטי התחברות.
@@ -178,5 +179,15 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\tools\publish.ps
 | Missing site configuration | בדקו ש־config.js נטען ב־Network וש־publish.ps1 הצליח |
 | שגיאת API | בדקו ב־CloudWatch את AccessLogs ואת יומן הפונקציה המתאימה לנתיב לפי [מפת הנתיבים](API.md) לפי מזהה בקשה |
 | משימת תמונה failed | חפשו את מזהה המשימה ביומן ImageWorkerFunction ובדקו פורמט, הרשאות כתיבה ומצב המשימה. עבור fallback=original בדקו גם סוד ומכסת Cloudflare |
+
+אם קוד אימות לא הגיע, ודאו שאתם באתר CloudFront ולא בדמו המקומי, שאינו שולח דוא״ל. בדקו את כתובת הנמען, תיקיית הספאם ותשובת SignUp או ResendConfirmationCode ב־Network. מעבר לדף האימות מצריך תשובה עם CodeDeliveryDetails בערוץ EMAIL; זו אינה הוכחה להגעת ההודעה לתיבה. שגיאת CodeDeliveryFailureException, שגיאת הרשאות שליחה או LimitExceededException דורשות בדיקת הגדרות הדוא״ל והמכסה. אל תשלחו קודים שוב ושוב בזמן הבדיקה.
+
+הפקודות הבאות קוראות בלבד את מדיניות הסיסמאות והגדרות השליחה מה־Stack הקיים, עם פרופיל AWS מורשה. הן אינן משנות משתמשים או שולחות מייל:
+
+~~~powershell
+$authPoolId = aws cloudformation describe-stacks --stack-name narnia --region us-east-1 --query "Stacks[0].Outputs[?OutputKey=='PoolId'].OutputValue | [0]" --output text
+if ($LASTEXITCODE -ne 0 -or !$authPoolId -or $authPoolId -eq 'None') { throw 'Check the AWS profile and stack outputs' }
+aws cognito-idp describe-user-pool --region us-east-1 --user-pool-id $authPoolId --query 'UserPool.{PasswordPolicy:Policies.PasswordPolicy,AutoVerified:AutoVerifiedAttributes,Email:EmailConfiguration,EmailConfigurationFailure:EmailConfigurationFailure,Verification:VerificationMessageTemplate}' --output json
+~~~
 
 לשינוי עיצוב בלבד הריצו שוב את סקריפט הפרסום. לשינוי Backend או YAML הריצו validate, build ו־deploy עם הפרמטרים הרצויים. אם השתנו כתובות או מזהי Cognito, פרסמו גם את האתר מחדש. שמרו על שם ה־Stack ועל האזור. בסיום הפרויקט תכננו גיבוי וכיבוי מסודר עם הצוות לפי [הוראות התחזוקה](../../README.md#budget). מחיקת ה־Stack עלולה למחוק משתמשים ונתונים.

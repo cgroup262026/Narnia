@@ -109,10 +109,11 @@ python -m venv .venv
 .venv/Scripts/cfn-lint -t template.yaml -r us-east-1
 npm install --no-save --package-lock=false jsdom playwright-core
 node tools/tests/check-ui.cjs
+node --test tools/tests/check-auth.cjs
 node --test tools/tests/prepare-policies.test.cjs
 .venv/Scripts/python tools/tests/check-integration.py
 # Optional browser test with Microsoft Edge installed
 .venv/Scripts/python tools/tests/check-integration.py --browser
 ~~~
 
-Use Python 3.12 with PyYAML and Node 24. tools/tests/local_sam.py loads the handler mapping and table definitions from template.yaml. Moto emulates S3 and DynamoDB. JWT claims, Cloudflare HTTP and Bedrock responses are synthetic. jsdom runs the 12 pages against mocked fetch and checks error display. These tests do not prove live Cognito, IAM, model access, real browser layout, S3 CORS or deployment. The supplied materials contained the implementation brief and repository. The proposal, diagrams, lecturer instructions, external designs, starter ZIP and Section 05 IDs were unavailable. Add the actual Section 05 references to each matching handler, model/worker flow and page script using the mapping in tools/docs/API.md when provided.
+Use Python 3.12 with PyYAML and Node 24. tools/tests/local_sam.py loads the handler mapping and table definitions from template.yaml. Moto emulates S3 and DynamoDB. JWT claims, Cloudflare HTTP and Bedrock responses are synthetic. jsdom runs all pages against mocked fetch and checks error display. The authentication tests cover interrupted registration, reopening email verification, resend, invalid codes and existing accounts. These tests do not prove live Cognito, IAM, model access, real browser layout, S3 CORS or deployment. The supplied materials contained the implementation brief and repository. The proposal, diagrams, lecturer instructions, external designs, starter ZIP and Section 05 IDs were unavailable. Add the actual Section 05 references to each matching handler, model/worker flow and page script using the mapping in tools/docs/API.md when provided.

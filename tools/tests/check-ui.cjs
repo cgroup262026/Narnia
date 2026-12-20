@@ -102,5 +102,5 @@ async function check(file,empty) {
   for(const file of ['index.html',...fs.readdirSync('frontend/pages').map(f=>'pages/'+f)]) {
     for(const empty of [true,false]) await check(file,empty);
   }
-  console.log('12 screens OK');
+  console.log('All screens OK');
 })();

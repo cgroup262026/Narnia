@@ -2,13 +2,14 @@ const $ = (s, root = document) => root.querySelector(s);
 const all = (s, root = document) => [...root.querySelectorAll(s)];
 const page = location.pathname.split('/').pop().split('.')[0] || 'index';
 const cfg = window.NARNIA;
-const inlineNotice = $('.item-form .photo [role=alert]');
+const inlineNotice = $('.item-form .photo [role=alert], .register .auth-notice');
 const notice = inlineNotice || document.createElement('p');
 if (!inlineNotice) notice.setAttribute('role', 'status');
-function message(text) {
+function message(text, kind='status') {
   if (!inlineNotice) ($('dialog[open]') || $('main')).prepend(notice);
   notice.textContent = text;
-  if (!inlineNotice) notice.hidden = !text;
+  notice.dataset.kind = kind;
+  if (!inlineNotice || page==='register') notice.hidden = !text;
 }
 function action(button, fn) {
   button.removeAttribute('disabled');
@@ -20,7 +21,7 @@ function action(button, fn) {
     try {
       await fn();
       if (notice.textContent === 'Please wait…') message('');
-    } catch (e) { message(e.message); }
+    } catch (e) { message(e.message, 'error'); }
     finally { button.busy = false; }
   };
 }
@@ -32,7 +33,11 @@ async function cognito(operation, data) {
     body:JSON.stringify({ClientId:cfg.clientId, ...data})
   });
   const result = await response.json();
-  if (!response.ok) throw Error(result.message || 'Authentication failed.');
+  if (!response.ok) {
+    const error = Error(result.message || 'Authentication failed.');
+    error.name = (result.__type || result.code || 'Error').split('#').pop();
+    throw error;
+  }
   return result;
 }
 window.addEventListener('pageshow',event=>{

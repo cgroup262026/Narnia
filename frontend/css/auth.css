@@ -58,11 +58,36 @@
 .auth .button { min-height: 49px; }
 .auth .separator { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: .9rem; }
 .separator::before, .separator::after { content: ""; height: 1px; flex: 1; background: var(--border); }
-.auth a:not(.button), .auth button { text-decoration: underline; text-underline-offset: 4px; font-size: .92rem; }
+.auth a:not(.button), .auth button:not(.button) { text-decoration: underline; text-underline-offset: 4px; font-size: .92rem; }
 .auth .columns { gap: 14px; }
 .auth .columns label { min-width: 0; }
 .register main { width: min(94%, 55vw, 604px); }
 .passwords { display: grid; gap: inherit; }
+.auth .password-hint {
+  margin: -6px 0 0;
+  color: var(--ink);
+  font-size: .85rem;
+  text-align: left;
+}
+.auth .auth-notice {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--forest);
+  font-size: .9rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.auth .auth-notice[data-kind=error] {
+  color: #8a2525;
+  background: #fff1ef;
+  border-color: #b8544c;
+}
 
 @media (min-width: 681px) and (max-height: 950px) {
   .register { padding-block: 12px; }

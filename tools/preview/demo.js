@@ -21,7 +21,15 @@
   let draft;
   const respond=data=>({ok:true,status:200,json:async()=>data});
   window.fetch=async(url,opts={})=>{
-    if(url.startsWith('https://cognito-idp.demo.')) return respond({AuthenticationResult:{IdToken:'local-preview'}});
+    if(url.startsWith('https://cognito-idp.demo.')) {
+      if(opts.headers?.['X-Amz-Target']?.endsWith('.InitiateAuth')) {
+        return respond({AuthenticationResult:{IdToken:'local-preview'}});
+      }
+      return {ok:false,status:400,json:async()=>({
+        __type:'InvalidParameterException',
+        message:'The local demo does not send email codes. Use the sample login, or register on the deployed website.'
+      })};
+    }
     if(url==='/demo/photo' && draft){
       const bitmap=await createImageBitmap(opts.body.get('file'));
       const c=document.createElement('canvas'), scale=Math.min(1,640/Math.max(bitmap.width,bitmap.height));
