@@ -1,5 +1,5 @@
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from app import endpoint, require, rows
 from looks import saved_looks
@@ -12,7 +12,9 @@ def handler(user, claims, method, path, body):
     looks = list(saved_looks(user, owned))
     now = datetime.now(timezone.utc)
     year, month = divmod(now.year * 12 + now.month - 3, 12)
-    starts = {"All Time": "", "This Month": now.strftime("%Y-%m-01"),
+    current = now.strftime("%Y-%m-01")
+    previous = (now.replace(day=1) - timedelta(days=1)).strftime("%Y-%m-01")
+    starts = {"All Time": "", "This Month": current, "Last Month": previous,
               "Last 3 Months": f"{year:04d}-{month + 1:02d}-01"}
     periods = {}
     for period, start in starts.items():
@@ -20,7 +22,7 @@ def handler(user, claims, method, path, body):
         total = 0
         for look in looks:
             for day in look["dates"]:
-                if day >= start:
+                if day >= start and (period != "Last Month" or day < current):
                     counts.update(look["ids"])
                     total += 1
         periods[period] = dict(wears=total, counts=counts)

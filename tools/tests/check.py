@@ -84,13 +84,13 @@ with mock_aws():
     call("two","POST","/history",{"ids":ids,"worn":True},404)
     from datetime import datetime, timezone
     wear = next(app.rows("one", "wear#"))
-    wear["dates"] = ["2025-10-31", "2025-11-01", "2026-01-01"]
+    wear["dates"] = ["2025-10-31", "2025-11-01", "2025-12-31", "2026-01-01"]
     app.history.put_item(Item=wear)
     with patch("usage_stats.datetime") as clock:
         clock.now.return_value = datetime(2026,1,2,tzinfo=timezone.utc)
         periods = call("one",path="/statistics")["periods"]
-        assert [periods[k]["wears"] for k in ("This Month","Last 3 Months","All Time")] == [1,2,3]
-        assert periods["All Time"]["counts"] == {i:3 for i in ids}
+        assert [periods[k]["wears"] for k in ("This Month","Last Month","Last 3 Months","All Time")] == [1,1,3,4]
+        assert periods["All Time"]["counts"] == {i:4 for i in ids}
     prefs=dict(occasion="Work",weather="Cold")
     with patch("models.recommend",return_value=[dict(ids=ids,explanation="Nice")]) as rec:
         assert call("one","POST","/recommendations",prefs)["looks"][0]["ids"]==ids

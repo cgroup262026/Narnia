@@ -2,7 +2,13 @@
 .closet-head { justify-content: space-between; flex-wrap: wrap; }
 .closet-head .intro { margin-bottom: 0; flex: 1; }
 .closet-head .button, .choices .chip { border-radius: 10px; }
-.choices { justify-content: center; margin: 26px auto; }
+[aria-label="Category"] .choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr));
+  grid-auto-rows: 1fr;
+  margin: 26px auto;
+}
+[aria-label="Category"] .chip { padding-inline: 6px; overflow-wrap: anywhere; }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 12px; text-align: left; }
 dt { font-weight: 600; }
 dd { margin: 0; }
@@ -37,7 +43,9 @@ dd { margin: 0; }
 #delete-item p { overflow-wrap: anywhere; }
 body #confirm-delete { background: #932e40; border-color: #932e40; }
 body #confirm-delete:hover { background: #771c30; }
-#item-editor label { text-align: left; margin-block: 10px; }
+#item-editor fieldset { text-align: left; }
+#item-editor .choices { justify-content: flex-start; margin: 0; }
+#item-editor > label { text-align: left; margin-block: 10px; }
 .item-actions { display: flex; justify-content: center; gap: 10px; margin-top: 18px; }
 .item-actions .button { padding-inline: 12px; }
 #empty-closet { text-align: center; }

@@ -1,4 +1,4 @@
-function render({items,categories}) {
+function render({items,categories,styles}) {
   if (sessionStorage.getItem('originalSaved')) {
     sessionStorage.removeItem('originalSaved');
     message('Item saved with your original photo. Product image generation was unavailable.');
@@ -6,6 +6,7 @@ function render({items,categories}) {
   const details = $('#details'), editor = $('#item-editor'), deletion = $('#delete-item');
   const grid = $('.grid'), template = $('.product'), look = $('#look');
   const fields = ['name','category','color','style','season'];
+  const inputs = itemFields(editor, {categories,styles});
   let active;
   grid.replaceChildren();
   $('#empty-closet').hidden = !!items.length;
@@ -14,16 +15,18 @@ function render({items,categories}) {
     $('#edit-item').hidden = $('dl',details).hidden = $('img',details).hidden = enabled;
     for (const field of fields) {
       $('#' + field,details).textContent = active[field];
-      editor.elements.namedItem(field).value = active[field];
     }
-    if (enabled) editor.elements.namedItem('name').focus();
+    if (enabled) {
+      inputs.load(active);
+      editor.elements.namedItem('name').focus();
+    }
   }
   $('#edit-item').onclick = () => edit(true);
   $('#cancel-edit').onclick = () => edit(false);
   editor.onsubmit = async event => {
     event.preventDefault();
     try {
-      await api('/items/'+active.id,'PATCH',Object.fromEntries(new FormData(editor)));
+      await api('/items/'+active.id,'PATCH',inputs.read());
       location.reload();
     } catch(e) { message(e.message); }
   };

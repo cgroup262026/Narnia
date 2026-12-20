@@ -9,8 +9,10 @@
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/add-item.css">
+  <link rel="stylesheet" href="../css/item-fields.css">
   <script defer src="../config.js"></script>
   <script defer src="../js/common.js"></script>
+  <script defer src="../js/item-fields.js"></script>
   <script defer src="../js/navigation.js"></script>
   <script defer src="../js/add-item.js"></script>
 </head>
@@ -32,39 +34,27 @@
   </aside>
   <button class="shade" aria-label="Close navigation" tabindex="-1"></button>
   <main>
-    <div class="intro"><h1>Add a New Item</h1><p>Every piece has its own magic. Let's make it part of your wardrobe!</p></div>
+    <div class="intro">
+      <div class="item-heading">
+        <a class="closet-link secondary" href="my-closet.html" aria-label="Back to My Closet" title="Back to My Closet">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        </a>
+        <h1>Add a New Item</h1>
+      </div>
+      <p>Every piece has its own magic. Let's make it part of your wardrobe!</p>
+    </div>
     <div class="card item-form">
       <div class="stack">
-        <label>Item Name<input type="text" required maxlength="80"></label>
-        <label>Category<select><option value="" disabled selected>Select category</option><option>Tops</option><option>Bottoms</option><option>Dresses</option><option>Jumpsuits</option><option>Outerwear</option><option>Sweaters</option><option>Shoes</option><option>Bags</option><option>Activewear</option></select></label>
+        <label>Item Name<input type="text" name="name" required maxlength="80" pattern=".*\S.*"></label>
+        <label>Category<select name="category" required><option value="" disabled selected>Select category</option></select></label>
         <fieldset>
-          <legend>Color <output id="color"></output></legend>
-          <div class="palette">
-            <input type="radio" name="color" value="Black" title="Black" aria-label="Black">
-            <input type="radio" name="color" value="White" title="White" aria-label="White">
-            <input type="radio" name="color" value="Gray" title="Gray" aria-label="Gray">
-            <input type="radio" name="color" value="Beige" title="Beige" aria-label="Beige">
-            <input type="radio" name="color" value="Brown" title="Brown" aria-label="Brown">
-            <input type="radio" name="color" value="Blue" title="Blue" aria-label="Blue">
-            <input type="radio" name="color" value="Navy" title="Navy" aria-label="Navy">
-            <input type="radio" name="color" value="Green" title="Green" aria-label="Green">
-            <input type="radio" name="color" value="Red" title="Red" aria-label="Red">
-            <input type="radio" name="color" value="Pink" title="Pink" aria-label="Pink">
-            <input type="radio" name="color" value="Purple" title="Purple" aria-label="Purple">
-            <input type="radio" name="color" value="Yellow" title="Yellow" aria-label="Yellow">
-            <input type="radio" name="color" value="Orange" title="Orange" aria-label="Orange">
-            <input type="radio" name="color" value="Multicolor" title="Multicolor" aria-label="Multicolor">
-          </div>
+          <legend>Color <output></output></legend>
+          <div class="palette"></div>
         </fieldset>
-        <label>Style<select><option value="" disabled selected>Select style</option><option>Casual</option><option>Classic</option><option>Elegant</option><option>Formal</option><option>Minimalist</option><option>Streetwear</option><option>Sporty</option><option>Vintage</option><option>Bohemian</option><option>Business Casual</option></select></label>
+        <label>Style<select name="style" required><option value="" disabled selected>Select style</option></select></label>
         <fieldset>
           <legend>Season</legend>
-          <div class="choices">
-      <label class="chip"><input type="checkbox" name="season" value="Summer">Summer</label>
-      <label class="chip"><input type="checkbox" name="season" value="Spring">Spring</label>
-      <label class="chip"><input type="checkbox" name="season" value="Winter">Winter</label>
-      <label class="chip"><input type="checkbox" name="season" value="Fall">Fall</label>
-    </div>
+          <div class="choices"></div>
         </fieldset>
       </div>
       <div class="photo">
