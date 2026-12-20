@@ -29,10 +29,13 @@
       </div>
       <label>Email<input type="email"></label>
       <div class="passwords">
-        <label>Password<input type="password"></label>
-        <label>Confirm Password<input type="password"></label>
+        <label>Password<input type="password" autocomplete="new-password" aria-describedby="password-requirements registration-message"></label>
+        <label>Confirm Password<input type="password" autocomplete="new-password" aria-describedby="registration-message"></label>
       </div>
-      <a class="button" href="home.html?view=empty">Subscribe</a>
+      <p id="password-requirements" class="password-hint">Use 8&ndash;256 characters with an uppercase letter, a lowercase letter, a number and a symbol (such as !, @, # or $). No spaces.</p>
+      <p id="registration-message" class="auth-notice" role="status" aria-atomic="true" hidden></p>
+      <a class="button" href="../index.html">Subscribe</a>
+      <a href="../index.html">Already have an account? Log in</a>
     </section>
   </main>
 </body>
