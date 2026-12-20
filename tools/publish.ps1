@@ -8,7 +8,7 @@ $values = @{}
 if (!$values.ClientId -or !$values.ApiUrl -or !$values.Distribution -or !$values.FrontendBucket) { throw 'Missing stack outputs' }
 $config = @{clientId=$values.ClientId; api=$values.ApiUrl; region='us-east-1'} | ConvertTo-Json -Compress
 Set-Content -LiteralPath frontend/config.js -Value "window.NARNIA = $config;" -Encoding utf8
-aws s3 sync frontend "s3://$($values.FrontendBucket)" --region us-east-1 --exclude "config.example.js" --cache-control "max-age=60"
+aws s3 sync frontend "s3://$($values.FrontendBucket)" --region us-east-1 --cache-control "max-age=60"
 if ($LASTEXITCODE) { throw 'Publish failed' }
 aws cloudfront create-invalidation --distribution-id $values.Distribution --paths '/*'
 if ($LASTEXITCODE) { throw 'Invalidation failed' }
