@@ -1,7 +1,3 @@
-document.querySelector('.palette').addEventListener('change', event => {
-  document.querySelector('#color').value = event.target.value;
-});
-
 let candidate, approved;
 const fileInput = document.querySelector('[type=file]');
 const dialog = document.querySelector('dialog');
@@ -41,11 +37,8 @@ document.querySelector('#retake').addEventListener('click', () => {
   dialog.close();
   fileInput.click();
 });
-function render({categories,styles}) {
-  const [category,style] = all('select');
-  for (const [select,values] of [[category,categories],[style,styles]]) {
-    select.replaceChildren(select.options[0],...values.map(v=>new Option(v,v)));
-  }
+function render(catalog) {
+  const inputs = itemFields($('.item-form'), catalog);
   fileInput.accept = 'image/png,image/jpeg';
   action($('button[disabled]'),()=>{
     fileInput.setAttribute('capture','environment');
@@ -55,13 +48,7 @@ function render({categories,styles}) {
   let pending;
   action($('a.button[href="my-closet.html"]'),async()=>{
     if (!pending) {
-      const fields = {
-        name:$('input[type=text]').value.trim(), category:category.value,
-        color:$('[name=color]:checked')?.value, style:style.value,
-        season:all('[name=season]:checked').map(s=>s.value).join(', ')
-      };
-      if (Object.values(fields).some(value=>!value))
-        throw Error('Enter a name and select a category, color, style and at least one season.');
+      const fields = inputs.read();
       if (!approved || !['image/png','image/jpeg'].includes(approved.type) || approved.size>3000000)
         throw Error('Approve a PNG or JPEG up to 3 MB.');
       const post = await api('/uploads','POST',{type:approved.type,...fields});

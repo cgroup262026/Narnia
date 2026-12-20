@@ -23,22 +23,17 @@ section:last-child .card { background: var(--sage); margin-bottom: 36px; }
 .button { width: 100%; margin-bottom: 10px; }
 @media (min-width: 760px) {
   main {
-    display: grid;
-    grid-template-rows: auto 1fr;
-    height: calc(100dvh - var(--bar));
     padding: clamp(12px, 2.4dvh, 32px) 2vw;
   }
-  main > * { width: 100%; }
   .intro { margin-bottom: 2dvh; }
   .recommendation {
     grid-template-columns: 1.08fr 1.12fr 1fr;
     gap: clamp(10px, 1.4vw, 22px);
-    max-height: 680px;
   }
   .stack {
     padding: clamp(10px, 1.6dvh, 24px);
-    gap: clamp(6px, 1.4dvh, 18px);
-    align-content: space-between;
+    gap: clamp(10px, 2dvh, 22px);
+    align-content: start;
   }
   .stack .button { margin: 0; }
   .chip { min-height: clamp(32px, 4.6dvh, 42px); padding: 3px; }

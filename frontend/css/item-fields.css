@@ -1,0 +1,37 @@
+.palette { display: grid; grid-template-columns: repeat(7,1fr); gap: 12px 4px; }
+.palette input {
+  appearance: none;
+  margin: 2px;
+  width: clamp(28px,4vw,36px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #0003;
+  cursor: pointer;
+}
+.palette input:checked { box-shadow: 0 0 0 2px white, 0 0 0 4px var(--forest); }
+.palette input:focus-visible { outline-offset: 5px; }
+.palette [value="Black"] { background: #222; }
+.palette [value="White"] { background: #fff; }
+.palette [value="Gray"] { background: #909595; }
+.palette [value="Beige"] { background: #e4d4b8; }
+.palette [value="Brown"] { background: #85553c; }
+.palette [value="Blue"] { background: #367dc5; }
+.palette [value="Navy"] { background: #202e52; }
+.palette [value="Green"] { background: #478456; }
+.palette [value="Red"] { background: #c64040; }
+.palette [value="Pink"] { background: #f397b8; }
+.palette [value="Purple"] { background: #9456aa; }
+.palette [value="Yellow"] { background: #ffdc49; }
+.palette [value="Orange"] { background: #ed852c; }
+.palette [value="Multicolor"] { background: conic-gradient(#db5555,#ffd352,#629964,#4476c8,#975bab,#db5555); }
+output { font-weight: 400; margin-left: 10px; }
+
+:is(.item-form, #item-editor) fieldset .choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 440px) {
+  #item-editor fieldset .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

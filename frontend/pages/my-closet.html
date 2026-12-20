@@ -9,8 +9,10 @@
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/my-closet.css">
+  <link rel="stylesheet" href="../css/item-fields.css">
   <script defer src="../config.js"></script>
   <script defer src="../js/common.js"></script>
+  <script defer src="../js/item-fields.js"></script>
   <script defer src="../js/navigation.js"></script>
   <script defer src="../js/my-closet.js"></script>
 </head>
@@ -85,11 +87,17 @@
       <button class="button" id="edit-item">Edit item</button>
       <form id="item-editor" hidden>
         <h2>Edit item</h2>
-        <label>Item Name<input name="name" required maxlength="80" pattern=".*\S.*"></label>
-        <label>Category<input name="category" required maxlength="80" pattern=".*\S.*"></label>
-        <label>Color<input name="color" required maxlength="80" pattern=".*\S.*"></label>
-        <label>Style<input name="style" required maxlength="80" pattern=".*\S.*"></label>
-        <label>Season<input name="season" required maxlength="80" pattern=".*\S.*"></label>
+        <label>Item Name<input type="text" name="name" required maxlength="80" pattern=".*\S.*"></label>
+        <label>Category<select name="category" required><option value="" disabled selected>Select category</option></select></label>
+        <fieldset>
+          <legend>Color <output></output></legend>
+          <div class="palette"></div>
+        </fieldset>
+        <label>Style<select name="style" required><option value="" disabled selected>Select style</option></select></label>
+        <fieldset>
+          <legend>Season</legend>
+          <div class="choices"></div>
+        </fieldset>
         <div class="item-actions">
           <button class="button secondary" type="button" id="cancel-edit">Cancel</button>
           <button class="button">Save changes</button>

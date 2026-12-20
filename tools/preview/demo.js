@@ -48,11 +48,11 @@
     if(route==='statistics'){
       const now=new Date();
       const periods={};
-      for(const [period,offset] of [['All Time',null],['This Month',0],['Last 3 Months',2]]){
+      for(const [period,offset] of [['All Time',null],['Last Month',1],['Last 3 Months',2]]){
         const start=offset===null?'':new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-offset,1)).toISOString().slice(0,10);
         const counts={};
         let wears=0;
-        for(const look of state.looks) for(const day of look.dates) if(day>=start){
+        for(const look of state.looks) for(const day of look.dates) if(day>=start && (period!=='Last Month' || day<now.toISOString().slice(0,7)+'-01')){
           wears++;
           for(const id of look.ids) counts[id]=(counts[id]||0)+1;
         }
