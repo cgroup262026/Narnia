@@ -64,7 +64,14 @@ if (!document.body.classList.contains('auth')) {
   else all(':scope > *', main).filter(x=>x!==notice).forEach(x=>x.style.visibility='hidden');
   window.addEventListener('DOMContentLoaded', async () => {
     try {
+      const extra = {'my-closet':'/catalog', 'add-item':'/catalog', recommendation:'/looks',
+        favorites:'/favorites', history:'/history', statistics:'/statistics'}[page];
       const data = await api(page==='admin'?'/admin':'/wardrobe');
+      if (extra) Object.assign(data, await api(extra));
+      if (data.looks) {
+        const owned = new Set(data.items.map(item=>item.id));
+        data.looks = data.looks.filter(look=>look.ids.every(id=>owned.has(id)));
+      }
       message('');
       if ($('.profile')) $('.profile').firstChild.textContent = data.name || 'User';
       await render(data);
@@ -98,7 +105,7 @@ function outfit(card,look,items) {
     const update = () => button.setAttribute('aria-pressed',String(pressed()));
     update();
     action(button,async()=>{
-      Object.assign(look,await api('/looks','POST',{ids:look.ids,occasion:look.occasion,[field]:!pressed()}));
+      Object.assign(look,await api(field==='worn'?'/history':'/looks','POST',{ids:look.ids,occasion:look.occasion,[field]:!pressed()}));
       update();
       if (page==='favorites' && !look.favorite) location.reload();
     });

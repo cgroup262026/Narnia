@@ -1,0 +1,57 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ImportApi",
+      "Effect": "Allow",
+      "Action": ["apigateway:POST", "apigateway:PUT"],
+      "Resource": "arn:aws:apigateway:us-east-1::/apis",
+      "Condition": {"StringEquals": {"apigateway:Request/ApiName": "narnia-api"}}
+    },
+    {
+      "Sid": "TagNewApi",
+      "Effect": "Allow",
+      "Action": ["apigateway:POST", "apigateway:PUT"],
+      "Resource": "arn:aws:apigateway:us-east-1::/tags/arn%3Aaws%3Aapigateway%3Aus-east-1%3A%3A%2Fv2%2Fapis%2F*",
+      "Condition": {"StringEquals": {"aws:RequestTag/Project": "narnia"}}
+    },
+    {
+      "Sid": "ApiTags",
+      "Effect": "Allow",
+      "Action": ["apigateway:GET", "apigateway:PATCH", "apigateway:DELETE"],
+      "Resource": "arn:aws:apigateway:us-east-1::/tags/arn%3Aaws%3Aapigateway%3Aus-east-1%3A%3A%2Fv2%2Fapis%2F*",
+      "Condition": {"StringEquals": {"aws:ResourceTag/Project": "narnia"}}
+    },
+    {
+      "Sid": "NamedApi",
+      "Effect": "Allow",
+      "Action": ["apigateway:GET", "apigateway:PUT", "apigateway:PATCH", "apigateway:DELETE"],
+      "Resource": "arn:aws:apigateway:us-east-1::/apis/*",
+      "Condition": {"StringEquals": {"apigateway:Resource/ApiName": "narnia-api"}}
+    },
+    {
+      "Sid": "ReadAndRemoveTaggedApi",
+      "Effect": "Allow",
+      "Action": ["apigateway:GET", "apigateway:DELETE"],
+      "Resource": "arn:aws:apigateway:us-east-1::/apis/??????????",
+      "Condition": {"StringEquals": {"aws:ResourceTag/Project": "narnia"}}
+    },
+    {
+      "Sid": "CreateTaggedStageWithProjectLogs",
+      "Effect": "Allow",
+      "Action": "apigateway:*",
+      "Resource": "arn:aws:apigateway:us-east-1::/apis/*/stages",
+      "Condition": {
+        "StringEquals": {"aws:RequestTag/Project": "narnia"},
+        "StringLike": {"apigateway:Request/AccessLoggingDestination": "arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:narnia-Requests-*"}
+      }
+    },
+    {
+      "Sid": "Stage",
+      "Effect": "Allow",
+      "Action": ["apigateway:GET", "apigateway:PATCH", "apigateway:DELETE"],
+      "Resource": "arn:aws:apigateway:us-east-1::/apis/*/stages/$default",
+      "Condition": {"StringEquals": {"aws:ResourceTag/Project": "narnia"}}
+    }
+  ]
+}

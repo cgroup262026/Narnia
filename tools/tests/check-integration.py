@@ -7,10 +7,11 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from moto import mock_aws
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.abspath("backend"))
 os.environ.pop("AWS_PROFILE", None)
 os.environ.update(AWS_DEFAULT_REGION="us-east-1", AWS_EC2_METADATA_DISABLED="true",
-                  TABLE="test-wardrobe", BUCKET="integration-test-photos", POOL="mock",
+                  BUCKET="integration-test-photos", POOL="mock",
                   CLOUDFLARE_SECRET_ARN="")
 ctx = SimpleNamespace(aws_request_id="integration")
 posts = {}
@@ -52,7 +53,7 @@ class Gateway(BaseHTTPRequestHandler):
         event = {"rawPath":self.path, "body":body.decode(),
                  "requestContext":{"http":{"method":self.command},
                                    "authorizer":{"jwt":{"claims":claims}}}}
-        result = app.handler(event, ctx)
+        result = local_sam.invoke(event, ctx)
         if self.path == "/uploads" and result["statusCode"] == 200:
             fields = json.loads(result["body"])["fields"]
             posts[fields["key"]] = fields
@@ -78,10 +79,9 @@ def model(prompt):
     return [{"ids":[i["id"] for i in data["items"][:2]], "explanation":"Test outfit"}]
 
 with mock_aws():
+    import local_sam
+    local_sam.setup()
     import app, worker
-    app.table.meta.client.create_table(TableName=app.table.name, BillingMode="PAY_PER_REQUEST",
-        KeySchema=[dict(AttributeName=k,KeyType=t) for k,t in zip(["pk","sk"],["HASH","RANGE"])],
-        AttributeDefinitions=[dict(AttributeName=k,AttributeType="S") for k in ["pk","sk"]])
     app.s3.create_bucket(Bucket=app.bucket)
     with HTTPServer(("127.0.0.1",0),Gateway) as server, patch("models.converse",side_effect=model):
         threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -111,10 +111,10 @@ with mock_aws():
                     server.site = f"http://127.0.0.1:{site.server_port}"
                     threading.Thread(target=site.serve_forever,daemon=True).start()
                     try:
-                        subprocess.run(["node","check-browser.cjs",server.site,server.origin],check=True,timeout=90)
+                        subprocess.run(["node","tools/tests/check-browser.cjs",server.site,server.origin],check=True,timeout=90)
                     finally:
                         site.shutdown()
             else:
-                subprocess.run(["node","check-integration.cjs",str(server.server_port)],check=True,timeout=45)
+                subprocess.run(["node","tools/tests/check-integration.cjs",str(server.server_port)],check=True,timeout=45)
         finally:
             server.shutdown()

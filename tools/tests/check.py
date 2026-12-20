@@ -1,25 +1,29 @@
 import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.abspath("backend"))
-os.environ.update(AWS_DEFAULT_REGION="us-east-1", POOL="mock", CLOUDFLARE_SECRET_ARN="test", TABLE="wardrobe", BUCKET="narnia-test-data")
+os.environ.update(AWS_DEFAULT_REGION="us-east-1", POOL="mock", CLOUDFLARE_SECRET_ARN="test", BUCKET="narnia-test-data")
 from moto import mock_aws
 import boto3
 with mock_aws():
+    import local_sam
+    local_sam.setup()
     import app
-    app.table.meta.client.create_table(TableName="wardrobe",BillingMode="PAY_PER_REQUEST",
-        KeySchema=[dict(AttributeName=k,KeyType=t) for k,t in zip(["pk","sk"],["HASH","RANGE"])],
-        AttributeDefinitions=[dict(AttributeName=k,AttributeType="S") for k in ["pk","sk"]])
     def call(user, method="GET", path="/wardrobe", body=None, status=200, groups=""):
         event = {"rawPath":path,"requestContext":{"http":{"method":method},"authorizer":{"jwt":{
             "claims":{"token_use":"id","sub":user,"cognito:groups":groups}}}},"body":app.json.dumps(body or {})}
-        result=app.handler(event,type("Ctx",(),{"aws_request_id":"test"})())
+        result=local_sam.invoke(event,type("Ctx",(),{"aws_request_id":"test"})())
         assert result["statusCode"]==status,result
         return app.json.loads(result["body"])
+    for (method,path), handler in local_sam.routes.items():
+        event = {"rawPath":path, "requestContext":{"http":{"method":method},
+                 "authorizer":{"jwt":{"claims":{"sub":"one", "token_use":"access"}}}}}
+        assert handler(event, type("Ctx",(),{"aws_request_id":"test"})())["statusCode"] == 401
     call(None,status=401)
     assert call("one")["items"]==[]
-    app.table.put_item(Item=app.key("SYSTEM","blocked#blocked-user"))
+    app.system.put_item(Item=app.key("SYSTEM","blocked#blocked-user"))
     call("blocked-user",status=403)
     for u in ("one","two"):
-        app.table.put_item(Item=dict(app.key(u,"item#"+u*11),data={"name":u},product=u))
+        app.items.put_item(Item=dict(app.key(u,"item#"+u*11),data={"name":u},product=u))
     for u in ("one","two"):
         assert [i["name"] for i in call(u)["items"]]==[u]
     print("Wardrobe isolation OK")
@@ -65,14 +69,37 @@ with mock_aws():
     call("one","PATCH","/items/"+job,{"favorite":True})
     ids=["one"*11,job]
     call("one","POST","/looks",{"ids":ids,"favorite":True,"worn":True})
-    assert call("one")["looks"][0]["dates"]
+    assert call("one",path="/looks")["looks"][0]["dates"]
+    assert call("two",path="/favorites")["looks"] == []
+    assert call("one",path="/favorites")["looks"][0]["favorite"]
+    assert call("one",path="/statistics")["periods"]["This Month"]["wears"] == 1
+    call("one","POST","/looks",{"ids":ids,"favorite":False})
+    assert not call("one",path="/favorites")["looks"]
+    assert call("one",path="/history")["looks"][0]["dates"]
+    call("one","POST","/history",{"ids":ids,"worn":False})
+    assert not call("one",path="/history")["looks"]
+    for _ in range(2):
+        call("one","POST","/history",{"ids":ids[::-1],"worn":True})
+    assert call("one",path="/statistics")["periods"]["All Time"]["wears"] == 1
+    call("two","POST","/history",{"ids":ids,"worn":True},404)
+    from datetime import datetime, timezone
+    wear = next(app.rows("one", "wear#"))
+    wear["dates"] = ["2025-10-31", "2025-11-01", "2026-01-01"]
+    app.history.put_item(Item=wear)
+    with patch("usage_stats.datetime") as clock:
+        clock.now.return_value = datetime(2026,1,2,tzinfo=timezone.utc)
+        periods = call("one",path="/statistics")["periods"]
+        assert [periods[k]["wears"] for k in ("This Month","Last 3 Months","All Time")] == [1,2,3]
+        assert periods["All Time"]["counts"] == {i:3 for i in ids}
     prefs=dict(occasion="Work",weather="Cold")
     with patch("models.recommend",return_value=[dict(ids=ids,explanation="Nice")]) as rec:
         assert call("one","POST","/recommendations",prefs)["looks"][0]["ids"]==ids
         rec.return_value=[dict(ids=[job,"two"*11],explanation="Bad")]
         call("one","POST","/recommendations",prefs,502)
     call("one","DELETE","/items/"+job)
-    assert not call("one")["looks"]
+    assert not call("one",path="/looks")["looks"]
+    assert not list(app.rows("one","wear#"))
+    assert not list(app.rows("one","look#"))
     def check_original(job, source):
         jobdata=call("one","GET","/jobs/"+job)
         assert jobdata["state"]=="ready" and jobdata["imageMode"]=="original",jobdata
@@ -115,7 +142,7 @@ with mock_aws():
     day=worker.datetime.now(worker.timezone.utc).date().isoformat()
     daily="usage#photos#"+day
     assert app.read("SYSTEM",daily)["used"]==6
-    app.table.put_item(Item=dict(app.key("SYSTEM",daily),used=80))
+    app.system.put_item(Item=dict(app.key("SYSTEM",daily),used=80))
     with patch("cloudflare.product") as product:
         job,source,tag=start()
         worker.process(source,tag)
@@ -123,10 +150,10 @@ with mock_aws():
         assert app.read("SYSTEM","usage#photos")["used"]==6
         product.assert_not_called()
     print("Upload, duplicate, recommendation, deletion, auth and error checks OK")
-    # Usage counters
-    app.reserve("test",1)
+    import recommendation
+    recommendation.reserve("test",1)
     try:
-        app.reserve("test",1)
+        recommendation.reserve("test",1)
         raise AssertionError("limit did not apply")
     except app.Problem as error:
         assert error.status==429
@@ -146,7 +173,16 @@ with mock_aws():
     with patch("app.boto3.client"):
         values={"categories":["Tops"],"styles":["Casual"]}
         call("one","POST","/admin",values,groups="[Admins]")
-        assert call("one")["categories"]==["Tops"]
+        assert call("one",path="/catalog")["categories"]==["Tops"]
+    target = "00000000-0000-0000-0000-000000000001"
+    for item in ("a","b"):
+        app.items.put_item(Item=dict(app.key(target,"item#"+item),data={"name":item},product=item))
+    call(target,"POST","/history",{"ids":["a","b"],"worn":True})
+    with patch("admin.boto3.client"):
+        call("one","POST","/admin",{"id":target,"action":"delete"},groups="[Admins]")
+    for prefix in ("item#", "look#", "wear#", "job#"):
+        assert not list(app.rows(target,prefix))
+    call(target,status=403)
     print("Model adapters, original-only uploads, admin catalog and budget OK")
     with patch("cloudflare.product") as product:
         for raw in (b"not an image", b"x"*3000001):

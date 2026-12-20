@@ -45,7 +45,22 @@
         state.looks=state.looks.filter(x=>!x.ids.includes(id));
       } else Object.assign(state.items.find(x=>x.id===id),body);
     }
-    if(route==='looks'){
+    if(route==='statistics'){
+      const now=new Date();
+      const periods={};
+      for(const [period,offset] of [['All Time',null],['This Month',0],['Last 3 Months',2]]){
+        const start=offset===null?'':new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-offset,1)).toISOString().slice(0,10);
+        const counts={};
+        let wears=0;
+        for(const look of state.looks) for(const day of look.dates) if(day>=start){
+          wears++;
+          for(const id of look.ids) counts[id]=(counts[id]||0)+1;
+        }
+        periods[period]={counts,wears};
+      }
+      return respond({periods,favorites:state.looks.filter(l=>l.favorite).length});
+    }
+    if((route==='looks'||route==='history') && opts.method==='POST'){
       let look=state.looks.find(x=>x.occasion===body.occasion && x.ids.length===body.ids.length && x.ids.every(v=>body.ids.includes(v)));
       if(!look) state.looks.push(look={ids:body.ids,occasion:body.occasion,dates:[]});
       if('favorite' in body) look.favorite=body.favorite;

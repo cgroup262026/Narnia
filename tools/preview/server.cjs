@@ -9,7 +9,7 @@ http.createServer((req,res)=>{
     res.writeHead(403).end(); return;
   }
   const file = target==='/config.js' ? path.join(__dirname,'demo.js') :
-    path.join(__dirname,'../frontend',target==='/'?'index.html':target);
+    path.join(__dirname,'../../frontend',target==='/'?'index.html':target);
   const mime = types[path.extname(file)];
   if(!mime){res.writeHead(404).end(); return;}
   fs.readFile(file,(err,data)=>{

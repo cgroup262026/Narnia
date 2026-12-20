@@ -6,12 +6,38 @@
 
 | רכיב | תפקיד |
 | --- | --- |
-| [frontend](frontend/) | 12 מסכים, כולל כניסה, הרשמה, שחזור סיסמה, ארון, מועדפים, היסטוריה, סטטיסטיקה וניהול |
-| [app.py](backend/app.py) | API ב־Python שבודק זהות, בעלות על פריטים והרשאות מנהל, שומר נתונים ומבקש המלצות |
-| [worker.py](backend/worker.py) ו־[models.py](backend/models.py) | בדיקת תקינות הקובץ ועיבוד ברקע, יצירת תמונת מוצר דרך [Cloudflare](backend/cloudflare.py) והמלצת לבוש דרך Bedrock |
-| [template.yaml](template.yaml) | הגדרת המשאבים ש־AWS SAM ו־CloudFormation מקימים בחשבון |
-| [publish.ps1](publish.ps1) | קריאת פלט הפריסה, יצירת קובץ ההגדרות של האתר, פרסום ל־S3 ורענון CloudFront |
+| [frontend](../../frontend/) | 12 מסכים, כולל כניסה, הרשמה, שחזור סיסמה, ארון, מועדפים, היסטוריה, סטטיסטיקה וניהול |
+| [app.py](../../backend/app.py) | API ב־Python שבודק זהות, בעלות על פריטים והרשאות מנהל, שומר נתונים ומבקש המלצות |
+| [worker.py](../../backend/worker.py) ו־[models.py](../../backend/models.py) | בדיקת תקינות הקובץ ועיבוד ברקע, יצירת תמונת מוצר דרך [Cloudflare](../../backend/cloudflare.py) והמלצת לבוש דרך Bedrock |
+| [template.yaml](../../template.yaml) | הגדרת המשאבים ש־AWS SAM ו־CloudFormation מקימים בחשבון |
+| [publish.ps1](../publish.ps1) | קריאת פלט הפריסה, יצירת קובץ ההגדרות של האתר, פרסום ל־S3 ורענון CloudFront |
 | [API.md](API.md) | מיפוי המסכים לנתונים, נקודות הקצה, השגיאות וההרשאות |
+
+### לפני פריסת הגרסה המפוצלת
+
+אם אישור הפריסה הקודמת של שתי הפונקציות עדיין ממתין, בחרו `N`. אם כבר נפרסה טבלת `Records`, עצרו לפני עדכון המחסנית. התבנית מיועדת לפריסה ראשונה ואין בה העברת נתונים מהטבלה הישנה.
+
+### תיקון הרשאות לפני ניסיון חוזר
+
+הריצו משורש הפרויקט `node tools/infra/prepare-policies.cjs` עם פרופיל `narnia` מוגדר. הסקריפט קורא את זהות החשבון ומצב המחסנית ומייצר שלושה קובצי JSON בתיקיית `.deployment-policies`. הוא אינו משנה את AWS. ודאו שהפקודה הצליחה ושמספר החשבון נכון. בהיעדר מחסנית הפלט הוא `NO_STACK` והקבצים אינם כוללים הרשאות ניקוי למזהים ישנים. כאשר המחסנית קיימת, ודאו שמזהי ה־API וה־OAC בקבצים תואמים למשאבי המחסנית. אם הסקריפט נכשל, עצרו. אין להשתמש בגיבויי `.previous` או בקובצי `.tmp`.
+
+בעל הרשאות IAM יבצע את הפעולות לפי הסדר על `NarniaDeploymentRole` בלבד.
+
+1. צרו או עדכנו מדיניות עצמאית מסוג Customer managed בשם `NarniaApiDeployment` ושייכו אותה לתפקיד. הסעיף `CreateTaggedStageWithProjectLogs` מאפשר `apigateway:*` בנתיב אוסף השלבים `/apis/*/stages` באזור us-east-1 רק כשבקשת הפעולה כוללת גם תג `Project=narnia` וגם יעד לוגים של הפרויקט בחשבון. ההגבלה חלה על בקשות תואמות בכל API באזור. יש לוודא ש־IAM מקבל את המדיניות וששני התנאים זמינים גם בבדיקת התיוג בזמן הפריסה. אם אחד מהם חסר, הסעיף לא יתיר את הפעולה.
+2. רק אחרי השיוך החליפו את תוכן המדיניות המוטמעת `NarniaComputeDeployment`. הרשאות ה־API עברו למדיניות העצמאית.
+3. עדכנו את המדיניות המוטמעת `NarniaCloudFrontDeployment` מהקובץ שנוצר. ודאו שקיים בו `ManageCurrentOAC` אם המשאב קיים במחסנית.
+
+במצב `ROLLBACK_FAILED` עצרו לפני פריסה. מחיקת המחסנית עלולה למחוק טבלאות, משתמשים וקבצים. בדקו את המשאבים שנותרו וגבו מידע נחוץ. רק לאחר אישור מחיקה מפורש, בעל הרשאת `cloudformation:DeleteStack` יוכל למחוק את המחסנית דרך CloudFormation ולהמתין ל־`DELETE_COMPLETE`. אין להמשיך אם המחיקה נכשלה.
+
+לאחר החלפת המחסנית או המשאבים הריצו את הסקריפט שוב ועדכנו את שתי המדיניות של API ו־CloudFront כדי להחליף את המזהים הישנים. אם נדרש ניקוי לפני סיום פריסה חדשה יש לרענן את הקבצים תחילה. בדקו את מגבלות הגודל מול המדיניות המחוברת בפועל. החישוב המקומי מניח חמש מדיניות מוטמעות.
+
+### יתר הרשאות הפריסה
+
+יש לעדכן את שאר המדיניות לפי קובצי `tools/infra` לאחר החלפת `ACCOUNT_ID` במספר החשבון.
+
+- תחת IAM → Policies עדכנו את `NarniaLambdaBoundary` ואת `NarniaIamDeployment` ושמרו כגרסה פעילה.
+- תחת IAM → Roles → NarniaDeploymentRole ודאו שגם המדיניות המוטמעות `NarniaStorageDeployment`, `NarniaCognitoDeployment` ו־`NarniaLogsDeployment` מעודכנות.
+- השתמשו בדלי הפריסה שכבר נוצר ובצעו בנייה חדשה. בתוכנית השינוי לפריסה ראשונה חפשו שמונה פונקציות, שמונה תפקידי הרצה, חמש טבלאות ותשע קבוצות לוגים. אין התראות CloudWatch. פרסמו את קובצי האתר המעודכנים רק אחרי הצלחת המחסנית.
 
 האתר מוגש דרך CloudFront מתוך דלי S3 פרטי. Cognito מאמת משתמשים. API Gateway בודק את האסימון ומעביר בקשות ל־Lambda. הנתונים ב־DynamoDB מחולקים לפי מזהה המשתמש המאומת. התמונות נשמרות בדלי S3 פרטי נפרד. אחרי העלאה ישירה לדלי, Lambda נוספת מעבדת את התמונה והאתר בודק את מצב המשימה.
 
@@ -19,7 +45,7 @@
 
 ## 1. הכנת המחשב והחשבון
 
-מספיק שחבר צוות אחד עם הרשאות פריסה יריץ את התהליך. השתמשו בחשבון הפיתוח המשותף ובאזור `us-east-1`. גישת IAM קיימת כשלעצמה אינה מבטיחה הרשאות פריסה. ראו [הרשאות נדרשות](README.md#prepare). אין צורך ליצור משתמשי IAM חדשים.
+מספיק שחבר צוות אחד עם הרשאות פריסה יריץ את התהליך. השתמשו בחשבון הפיתוח המשותף ובאזור `us-east-1`. גישת IAM קיימת כשלעצמה אינה מבטיחה הרשאות פריסה. ראו [הרשאות נדרשות](../../README.md#prepare). אין צורך ליצור משתמשי IAM חדשים.
 
 1. התקינו [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html) ו־[Docker Desktop ל־Windows](https://docs.docker.com/desktop/setup/install/windows-install/). הפעילו את Docker במצב Linux containers.
 2. פתחו ב־VS Code את תיקיית Narnia, בחרו Terminal → New Terminal ופתחו PowerShell. לאחר התקנת הכלים כדאי לפתוח חלון חדש.
@@ -46,17 +72,19 @@ aws sts get-caller-identity
 
 ## 2. בנייה ופריסה
 
+אם יצירת תוכנית השינויים נכשלת עם `CreateChangeSet` על `transform/Serverless-2016-10-31` והזהות בשגיאה היא `assumed-role/NarniaDeploymentRole/AWSCloudFormation`, ודאו שהגרסה הפעילה של `NarniaIamDeployment` המשויכת לתפקיד כוללת את `UseSamTransform`. אחרי עדכון המדיניות הריצו שוב את פקודת הפריסה עם אותם פרמטרים. אין צורך ליצור מחדש את הדלי.
+
 אם התפקיד AWSServiceRoleForAPIGateway עדיין חסר, ודאו שהגרסה הפעילה של המדיניות העצמאית NarniaIamDeployment כוללת את CreateApiGatewayServiceLinkedRole. ההרשאה מאפשרת ל־API Gateway ליצור את תפקיד השירות בעת הפריסה. לעדכון מדיניות קיימת בחרו IAM → Policies → NarniaIamDeployment → Edit → JSON והשתמשו בקובץ המעודכן עם מספר החשבון. שמרו כגרסת ברירת המחדל.
 
-לפני הפריסה צרו ב־IAM מדיניות עצמאית בשם `NarniaLambdaBoundary` מתוך [קובץ הגבול](infra/NarniaLambdaBoundary.json), אחרי החלפת `ACCOUNT_ID` במספר החשבון. SAM מחיל אותה כגבול על שני תפקידי Lambda. אל תגדירו את הגבול על תפקיד הפריסה עצמו. הגבול מותאם לשם המחסנית `narnia`, לסוד `narnia/cloudflare` ולמודל `amazon.nova-lite-v1:0`.
+לפני הפריסה צרו ב־IAM מדיניות עצמאית בשם `NarniaLambdaBoundary` מתוך [קובץ הגבול](../infra/NarniaLambdaBoundary.json), אחרי החלפת `ACCOUNT_ID` במספר החשבון. SAM מחיל אותה כגבול על שמונת תפקידי Lambda. אל תגדירו את הגבול על תפקיד הפריסה עצמו. הגבול מותאם לשם המחסנית `narnia`, לסוד `narnia/cloudflare` ולמודל `amazon.nova-lite-v1:0`.
 
-כדי להימנע ממגבלת הגודל המצטברת של מדיניות מוטמעת, צרו את `NarniaIamDeployment` כמדיניות עצמאית (Customer managed) דרך IAM → Policies → Create policy → JSON. השתמשו ב[קובץ הרשאות הפריסה](infra/NarniaIamDeployment.json) אחרי אותה החלפה. תחת IAM → Roles → NarniaDeploymentRole → Add permissions → Attach policies בחרו רק ב־`NarniaIamDeployment`. אם ניסיון ליצור אותה כ־Inline נכשל, השאירו את חמש המדיניות הקיימות במקומן.
+כדי להימנע ממגבלת הגודל המצטברת של מדיניות מוטמעת, צרו את `NarniaIamDeployment` כמדיניות עצמאית (Customer managed) דרך IAM → Policies → Create policy → JSON. השתמשו ב[קובץ הרשאות הפריסה](../infra/NarniaIamDeployment.json) אחרי אותה החלפה. תחת IAM → Roles → NarniaDeploymentRole → Add permissions → Attach policies בחרו רק ב־`NarniaIamDeployment`. אם ניסיון ליצור אותה כ־Inline נכשל, השאירו את חמש המדיניות הקיימות במקומן.
 
 מריצים את הפקודות הבאות אחת בכל פעם משורש המאגר. עוצרים אם פקודה נכשלת. SAM קורא את ה־YAML, בונה את קוד Python עם הספרייה Pillow עבור Linux ואורז את הקבצים. העלאה של קובץ ה־YAML לבדו לקונסולה לא תכלול את קוד ה־Lambda בתיקיית backend.
 
-בחרו את פרופיל הפריסה ב־PowerShell. החליפו את ACCOUNT_ID בשתי תבניות ההרשאות שבתיקיית infra במספר החשבון לפני השיוך למשתמש הפורס בלבד. ההרשאות מכסות את תוכניות השינוי ואת אחסון קובצי הפריסה. הקמת המשאבים ופרסום האתר דורשים הרשאות נוספות. ודאו שמספר החשבון נכון. הריצו את פקודת יצירת הדלי פעם אחת בלבד, אחרי שווידאתם שהשם חדש. אם הדלי כבר קיים בחשבון דלגו על פקודת היצירה. עצרו במקרה של שגיאה והמשיכו באותו חלון PowerShell גם בסעיף 5.
+בחרו את פרופיל הפריסה ב־PowerShell. החליפו את ACCOUNT_ID בשתי תבניות ההרשאות שבתיקיית tools/infra במספר החשבון לפני השיוך למשתמש הפורס בלבד. ההרשאות מכסות את תוכניות השינוי ואת אחסון קובצי הפריסה. הקמת המשאבים ופרסום האתר דורשים הרשאות נוספות. ודאו שמספר החשבון נכון. הריצו את פקודת יצירת הדלי פעם אחת בלבד, אחרי שווידאתם שהשם חדש. אם הדלי כבר קיים בחשבון דלגו על פקודת היצירה. עצרו במקרה של שגיאה והמשיכו באותו חלון PowerShell גם בסעיף 5.
 
-אחרי החלפת ACCOUNT_ID במספר החשבון, הוסיפו את [NarniaDeployAndPublish](infra/NarniaDeployAndPublish.json) ישירות למשתמש הפורס roei בלבד. ההרשאה מאפשרת להעביר את התפקיד ל־CloudFormation, לפרסם קבצים בדליים בחשבון ששמם מתחיל ב־narnia-static- ולרענן את המטמון של הפצת הפרויקט. שמרו את חלון PowerShell פתוח להמשך.
+אחרי החלפת ACCOUNT_ID במספר החשבון, הוסיפו את [NarniaDeployAndPublish](../infra/NarniaDeployAndPublish.json) ישירות למשתמש הפורס roei בלבד. ההרשאה מאפשרת להעביר את התפקיד ל־CloudFormation, לפרסם קבצים בדליים בחשבון ששמם מתחיל ב־narnia-static- ולרענן את המטמון של הפצת הפרויקט. שמרו את חלון PowerShell פתוח להמשך.
 
 ~~~powershell
 $env:AWS_PROFILE = 'narnia'
@@ -85,7 +113,7 @@ sam deploy --stack-name narnia --region us-east-1 --s3-bucket $deployBucket --s3
 ודאו שתיקיית frontend מכילה רק תוכן שמותר לפרסם. הסקריפט מסנכרן את תוכנה, למעט config.example.js.
 
 ~~~powershell
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\publish.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\tools\publish.ps1
 ~~~
 
 הסקריפט יוצר את `frontend/config.js` מהפלט של אותו Stack. הוא מעלה את האתר ומבקש ניקוי מטמון. פתחו את כתובת CloudFront שמודפסת בסוף לאחר השלמת ה־Invalidation. פתיחה מקומית של index.html לא תעבוד מול הגדרות CORS של הפריסה.
@@ -113,7 +141,7 @@ curl.exe -i "$api/wardrobe"
 $secretArn = (Read-Host 'Cloudflare secret ARN in us-east-1').Trim()
 if ($secretArn -cnotmatch "^arn:aws:secretsmanager:us-east-1:${accountId}:secret:narnia/cloudflare-[a-zA-Z0-9]{6}$") { throw 'Check the secret ARN, account and region before continuing' }
 sam deploy --stack-name narnia --region us-east-1 --s3-bucket $deployBucket --s3-prefix narnia --role-arn $deploymentRole --capabilities CAPABILITY_IAM --confirm-changeset --parameter-overrides "CloudflareSecretArn=$secretArn" "StyleModel=amazon.nova-lite-v1:0"
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\publish.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\tools\publish.ps1
 ~~~
 
 4. הזינו שם, קטגוריה, צבע, סגנון ועונה אחת לפחות. כל הפרטים מוזנים ידנית. המערכת בודקת את תקינות הקובץ ואינה מזהה אם הוא מכיל בגד. התחילו בתמונה אחת של בגד יחיד, JPEG או PNG עד 3 מיליון בתים ועד 20 מגה־פיקסל. אשרו את התצוגה ושמרו. בדקו בתשובת GET /jobs/{id} מעבר ל־ready עם imageMode=generated והתאמה לצבע, לדוגמה ולגזרה. אל תשלחו שוב מיד אם יש עיכוב. בדקו את מזהה המשימה ב־CloudWatch.
@@ -148,7 +176,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\publish.ps1
 | AccessDenied בפריסה | ודאו חשבון ופרופיל ובדקו איזו פעולה חסרה ב־CloudFormation Events |
 | 403 בפתיחת האתר | בדקו שהפרסום הסתיים ושפתחתם את כתובת CloudFront |
 | Missing site configuration | בדקו ש־config.js נטען ב־Network וש־publish.ps1 הצליח |
-| שגיאת API | בדקו ב־CloudWatch את AccessLogs ואת יומן ApiFunction לפי מזהה בקשה |
-| משימת תמונה failed | חפשו את מזהה המשימה ביומן Worker ובדקו פורמט, הרשאות כתיבה ומצב המשימה. עבור fallback=original בדקו גם סוד ומכסת Cloudflare |
+| שגיאת API | בדקו ב־CloudWatch את AccessLogs ואת יומן הפונקציה המתאימה לנתיב לפי [מפת הנתיבים](API.md) לפי מזהה בקשה |
+| משימת תמונה failed | חפשו את מזהה המשימה ביומן ImageWorkerFunction ובדקו פורמט, הרשאות כתיבה ומצב המשימה. עבור fallback=original בדקו גם סוד ומכסת Cloudflare |
 
-לשינוי עיצוב בלבד הריצו שוב את סקריפט הפרסום. לשינוי Backend או YAML הריצו validate, build ו־deploy עם הפרמטרים הרצויים. אם השתנו כתובות או מזהי Cognito, פרסמו גם את האתר מחדש. שמרו על שם ה־Stack ועל האזור. בסיום הפרויקט תכננו גיבוי וכיבוי מסודר עם הצוות לפי [הוראות התחזוקה](README.md#budget). מחיקת ה־Stack עלולה למחוק משתמשים ונתונים.
+לשינוי עיצוב בלבד הריצו שוב את סקריפט הפרסום. לשינוי Backend או YAML הריצו validate, build ו־deploy עם הפרמטרים הרצויים. אם השתנו כתובות או מזהי Cognito, פרסמו גם את האתר מחדש. שמרו על שם ה־Stack ועל האזור. בסיום הפרויקט תכננו גיבוי וכיבוי מסודר עם הצוות לפי [הוראות התחזוקה](../../README.md#budget). מחיקת ה־Stack עלולה למחוק משתמשים ונתונים.

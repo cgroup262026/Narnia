@@ -1,6 +1,6 @@
 param([string]$Stack = 'narnia')
 $ErrorActionPreference = 'Stop'
-Set-Location $PSScriptRoot
+Set-Location (Split-Path -Parent $PSScriptRoot)
 $outputs = aws cloudformation describe-stacks --stack-name $Stack --region us-east-1 --query 'Stacks[0].Outputs' --output json
 if ($LASTEXITCODE) { throw 'Stack lookup failed' }
 $values = @{}

@@ -7,7 +7,7 @@ from urllib.parse import unquote_plus
 from PIL import Image, ImageOps
 
 import cloudflare
-from app import ClientError, Problem, bucket, key, log, read, require, s3, table
+from app import ClientError, Problem, bucket, key, log, read, require, s3, items, system
 
 
 def normalize(row, etag):
@@ -38,13 +38,13 @@ def reserve_photo():
     day = datetime.now(timezone.utc).date().isoformat()
     # Neither counter advances if the other limit is reached.
     updates = [{"Update": {
-        "TableName": table.name, "Key": key("SYSTEM", record),
+        "TableName": system.name, "Key": key("SYSTEM", record),
         "UpdateExpression": "ADD #used :one",
         "ConditionExpression": "attribute_not_exists(#used) OR #used < :limit",
         "ExpressionAttributeNames": {"#used": "used"},
         "ExpressionAttributeValues": {":one": 1, ":limit": limit},
     }} for record, limit in (("usage#photos", 500), ("usage#photos#" + day, 80))]
-    table.meta.client.transact_write_items(TransactItems=updates)
+    system.meta.client.transact_write_items(TransactItems=updates)
 
 
 def prepare_photo(original, category, job):
@@ -80,7 +80,7 @@ def process(source, etag):
     prefix, user, job = source.split("/")
     job_key = key(user, "job#" + job)
     try:
-        row = table.update_item(Key=job_key, ConditionExpression="#s = :w AND #k = :key",
+        row = system.update_item(Key=job_key, ConditionExpression="#s = :w AND #k = :key",
             UpdateExpression="SET #s = :p", ExpressionAttributeNames={"#s":"state","#k":"source"},
             ExpressionAttributeValues={":p":"processing",":w":"waiting",":key":source},
             ReturnValues="ALL_NEW")["Attributes"]
@@ -100,12 +100,12 @@ def process(source, etag):
         message = "Item saved" if mode == "generated" else "Item saved with your original photo."
         item = dict(key(user, "item#" + job), data=data, product=product, source=source, imageMode=mode)
         try:
-            table.meta.client.transact_write_items(TransactItems=[
-                {"ConditionCheck": {"TableName": table.name, "Key": key("SYSTEM", "blocked#" + user),
+            system.meta.client.transact_write_items(TransactItems=[
+                {"ConditionCheck": {"TableName": system.name, "Key": key("SYSTEM", "blocked#" + user),
                                     "ConditionExpression": "attribute_not_exists(pk)"}},
-                {"Put": {"TableName": table.name, "Item": item,
+                {"Put": {"TableName": items.name, "Item": item,
                          "ConditionExpression": "attribute_not_exists(pk)"}},
-                {"Update": {"TableName": table.name, "Key": job_key,
+                {"Update": {"TableName": system.name, "Key": job_key,
                             "ConditionExpression": "#s = :processing",
                             "UpdateExpression": "SET #s=:ready, #m=:message, imageMode=:mode",
                             "ExpressionAttributeNames": {"#s": "state", "#m": "message"},
@@ -130,7 +130,7 @@ def process(source, etag):
     except Exception as error:
         code = error.response["Error"]["Code"] if isinstance(error, ClientError) else type(error).__name__
         log.error("job=%s error=%s",job,code)
-    table.update_item(Key=job_key, ConditionExpression="#s=:processing",
+    system.update_item(Key=job_key, ConditionExpression="#s=:processing",
         UpdateExpression="SET #s=:s, #m=:m", ExpressionAttributeNames={"#s":"state","#m":"message"},
         ExpressionAttributeValues={":s":state,":m":message,":processing":"processing"})
     log.info("job=%s status=%s",job,state)

@@ -43,7 +43,7 @@
       "Condition": {"StringEquals": {"s3:ResourceAccount": "ACCOUNT_ID"}}
     },
     {
-      "Sid": "ProvisionRecordsTable",
+      "Sid": "ProvisionProjectTables",
       "Effect": "Allow",
       "Action": [
         "dynamodb:CreateTable", "dynamodb:DescribeTable", "dynamodb:UpdateTable",
@@ -51,7 +51,13 @@
         "dynamodb:DescribeContinuousBackups", "dynamodb:ListTagsOfResource",
         "dynamodb:TagResource", "dynamodb:UntagResource"
       ],
-      "Resource": "arn:aws:dynamodb:us-east-1:ACCOUNT_ID:table/narnia-Records-*"
+      "Resource": [
+        "arn:aws:dynamodb:us-east-1:ACCOUNT_ID:table/narnia-ClothingItems-*",
+        "arn:aws:dynamodb:us-east-1:ACCOUNT_ID:table/narnia-Outfits-*",
+        "arn:aws:dynamodb:us-east-1:ACCOUNT_ID:table/narnia-WearHistory-*",
+        "arn:aws:dynamodb:us-east-1:ACCOUNT_ID:table/narnia-Categories-*",
+        "arn:aws:dynamodb:us-east-1:ACCOUNT_ID:table/narnia-SystemData-*"
+      ]
     }
   ]
 }

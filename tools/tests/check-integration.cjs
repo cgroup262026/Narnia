@@ -93,6 +93,10 @@ async function add(name,category,file){
   assert.equal($('#explanation').textContent,'Test outfit',$('[role=status]').textContent);
   await click('.example .heart');
   await click('.example .worn');
+  await openPage('favorites');
+  assert.equal(win.document.querySelectorAll('#looks .product').length,1);
+  await openPage('statistics');
+  assert.deepEqual([...win.document.querySelectorAll('.summary strong')].map(el=>el.textContent),['2','1','1']);
   await openPage('history');
   assert.equal(win.document.querySelectorAll('.grid .product').length,1);
   await openPage('my-closet');

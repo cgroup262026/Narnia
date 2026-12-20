@@ -1,0 +1,74 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "UseSamTransform",
+      "Effect": "Allow",
+      "Action": "cloudformation:CreateChangeSet",
+      "Resource": "arn:aws:cloudformation:us-east-1:aws:transform/Serverless-2016-10-31"
+    },
+    {
+      "Sid": "CreateApiGatewayServiceLinkedRole",
+      "Effect": "Allow",
+      "Action": "iam:CreateServiceLinkedRole",
+      "Resource": "arn:aws:iam::ACCOUNT_ID:role/aws-service-role/ops.apigateway.amazonaws.com/AWSServiceRoleForAPIGateway",
+      "Condition": {"StringEquals": {"iam:AWSServiceName": "ops.apigateway.amazonaws.com"}}
+    },
+    {
+      "Sid": "RequireLambdaBoundary",
+      "Effect": "Allow",
+      "Action": ["iam:CreateRole", "iam:PutRolePolicy", "iam:PutRolePermissionsBoundary"],
+      "Resource": [
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-WardrobeFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-UploadFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-RecommendationFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-OutfitsFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-WearHistoryFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-StatisticsFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-AdminFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-ImageWorkerFunctionRole-*"
+      ],
+      "Condition": {"ArnEquals": {"iam:PermissionsBoundary": "arn:aws:iam::ACCOUNT_ID:policy/NarniaLambdaBoundary"}}
+    },
+    {
+      "Sid": "LambdaLoggingPolicyOnly",
+      "Effect": "Allow",
+      "Action": ["iam:AttachRolePolicy", "iam:DetachRolePolicy"],
+      "Resource": [
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-WardrobeFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-UploadFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-RecommendationFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-OutfitsFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-WearHistoryFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-StatisticsFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-AdminFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-ImageWorkerFunctionRole-*"
+      ],
+      "Condition": {
+        "ArnEquals": {
+          "iam:PolicyARN": "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+          "iam:PermissionsBoundary": "arn:aws:iam::ACCOUNT_ID:policy/NarniaLambdaBoundary"
+        }
+      }
+    },
+    {
+      "Sid": "InspectTagAndRemoveProjectRoles",
+      "Effect": "Allow",
+      "Action": [
+        "iam:GetRole", "iam:GetRolePolicy", "iam:ListRolePolicies",
+        "iam:ListAttachedRolePolicies", "iam:ListRoleTags", "iam:TagRole",
+        "iam:UntagRole", "iam:DeleteRolePolicy", "iam:DeleteRole"
+      ],
+      "Resource": [
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-WardrobeFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-UploadFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-RecommendationFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-OutfitsFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-WearHistoryFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-StatisticsFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-AdminFunctionRole-*",
+        "arn:aws:iam::ACCOUNT_ID:role/narnia-ImageWorkerFunctionRole-*"
+      ]
+    }
+  ]
+}

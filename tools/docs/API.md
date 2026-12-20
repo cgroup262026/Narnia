@@ -12,7 +12,13 @@ Successful responses use 200. Errors from Lambda use `{"error":"message"}`. Gate
 
 | Screen and action | Request | Result and special errors |
 | --- | --- | --- |
-| Home, My Closet and signed-in user screens | GET /wardrobe without body | {name,items,looks,categories,styles}. Empty lists are valid. Each item has id, image (one-hour presigned GET), imageMode (generated or original), name, category, color, style, season, favorite. Each look has ids, occasion, favorite, dates. |
+| Home, My Closet and signed-in user screens | GET /wardrobe without body | {name,items}. Empty lists are valid. Each item has id, image (one-hour presigned GET), imageMode (generated or original), name, category, color, style, season, favorite. |
+| Closet and Add Item | GET /catalog | {categories,styles} |
+| Recommendation | GET /looks | {looks} with ids, occasion, favorite and dates for each saved outfit |
+| Favorites | GET /favorites | {looks} for favorite outfits. Favorite garments come from /wardrobe. |
+| History | GET /history | {looks} with at least one wear date |
+| Worn button | POST /history with ids, occasion and boolean worn | Updated look, with today's UTC date set or removed |
+| Statistics | GET /statistics | {favorites,periods}. Each period has wears and counts keyed by garment ID. |
 | Add Item after approval | POST /uploads with type (image/png or image/jpeg), required manual name, category, color, style and season (one or more, comma-separated) | {id,url,fields}. 400 unsupported type. Send all returned fields then file as multipart POST to url without JWT within 300 seconds. S3 enforces key, declared type and 1–3,000,000 bytes. S3 errors use XML. |
 | Add Item processing | GET /jobs/{id} | {state,message,imageMode}. Poll every five seconds. waiting → processing → ready, rejected or failed. On ready, item ID equals job ID and imageMode is generated or original. Otherwise imageMode is null. Rejection requires a new photo. Invalid files or storage failures can fail a job. |
 | Closet details, edit and item heart on Closet or Favorites | PATCH /items/{id} with one or more of name, category, color, style, season, favorite | {}. Text values are trimmed nonempty strings up to 80 characters, favorite boolean. No owner, key or URL writes. |
@@ -23,11 +29,22 @@ Successful responses use 200. Errors from Lambda use `{"error":"message"}`. Gate
 | Admin choices | POST /admin, Admins only, with both categories and styles arrays | {}. Each list has 1–50 distinct names. Last write wins. Changes affect future choices and leave existing item labels intact. |
 | Admin account actions | POST /admin, Admins only, with id (target Cognito sub) and action block, unblock or delete | {}. No self-targeting. Delete disables access and purges wardrobe data and Cognito identity. Block tombstones protect against stale tokens. Cleanup spans multiple services and can require operator reconciliation if interrupted. |
 
-My Closet filters locally. The four builder slots map Bottoms, Shoes and Bags to bottoms, shoes and accessories. Other categories use tops. Statistics You opens the matching builder slot. Recommendation arrows and Change an Item are local until heart or Worn persists the look. Favorites filters items and looks by favorite. History expands dates and filters by date and occasion. Statistics counts current items and favorite looks, ranks wear counts including zero, and filters usage by UTC calendar month, current plus previous two months or all time. All use the caller's GET /wardrobe snapshot. These unpaginated browser responses target the small capstone workload.
+My Closet filters locally. The four builder slots map Bottoms, Shoes and Bags to bottoms, shoes and accessories. Other categories use tops. Statistics You opens the matching builder slot. Recommendation arrows and Change an Item are local until heart or Worn persists the look. Favorites filters items and looks by favorite. History expands dates and filters by date and occasion. Statistics counts current items and favorite looks, ranks wear counts including zero, and filters usage by UTC calendar month, current plus previous two months or all time. The browser joins each screen response with the signed-in user’s wardrobe by garment ID. These unpaginated browser responses target the small capstone workload.
 
 ## Storage and execution
 
-Records uses string pk and sk. Keys for each sub are item#id, job#id and look#SHA256(sorted IDs and occasion). Item metadata is separate from source and product object keys. Queries use the sub and sort prefix and follow DynamoDB pagination. SYSTEM holds catalog, blocked#sub, login#date#sub#timestamp with two-day TTL and usage#photos, usage#photos#YYYY-MM-DD and usage#recommendations. No client access to the table.
+All five tables use string pk and sk. The verified sub partitions private data. ClothingItems holds item#id, Outfits holds look#SHA256(sorted IDs and occasion), and WearHistory holds wear# with the same digest and a sorted list of UTC dates. Outfit and wear edits share an optimistic version and commit atomically. Removing a garment also removes each related outfit and its dates. Categories holds SYSTEM/catalog. SystemData stores job#id by user and blocked markers, login counters (two-day TTL) and inference quotas under SYSTEM. Queries paginate and the browser has no direct table access.
+
+| Lambda | Entry point | Routes or event |
+|---|---|---|
+| WardrobeFunction | wardrobe.handler | GET /wardrobe, GET /catalog, PATCH and DELETE /items/{id} |
+| UploadFunction | upload.handler | POST /uploads, GET /jobs/{id} |
+| RecommendationFunction | recommendation.handler | POST /recommendations |
+| OutfitsFunction | outfits.handler | GET and POST /looks, GET /favorites |
+| WearHistoryFunction | wear_history.handler | GET and POST /history |
+| StatisticsFunction | usage_stats.handler | GET /statistics |
+| AdminFunction | admin.handler | GET and POST /admin |
+| ImageWorkerFunction | worker.handler | S3 object created under source/ |
 
 The S3 notification on source/sub/id triggers worker.handler. A conditional waiting → processing transition admits one event. Worker reads the matching ETag, verifies JPEG/PNG bytes and up to 20 megapixels, rejects animation, normalizes pixels and strips metadata. Users supply all five garment fields. No garment recognition or automatic metadata extraction runs. The worker sends a metadata-free PNG up to 480 px per side and a studio prompt with category-specific layout guidance to Cloudflare FLUX.2 Klein 4B. The request omits the name, identity, signed URLs and free-form fields. A single HTTP attempt requests 1024×1024. Each attempted inference reserves both daily (80 UTC) and lifetime (500) capacity atomically. No automatic provider retry.
 

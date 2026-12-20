@@ -25,7 +25,7 @@ async function check(file,empty) {
     }
     return url.endsWith('recommendations')?
     {ok:false,json:async()=>({error:'Model unavailable'})}:
-    {ok:true,json:async()=>({items,looks,name:'Ann',categories:['Tops'],styles:['Formal'],users:[{name:'Ann'}],logins:1})};
+    {ok:true,json:async()=>({items,looks,periods:{'All Time':{counts:{},wears:0}},favorites:0,name:'Ann',categories:['Tops'],styles:['Formal'],users:[{name:'Ann'}],logins:1})};
   };
   for(const script of d.scripts) {
     const path = new URL(script.src).pathname;

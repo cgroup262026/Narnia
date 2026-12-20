@@ -2,19 +2,19 @@
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "CreateOriginAccessControl",
+      "Sid": "CreateOAC",
       "Effect": "Allow",
       "Action": "cloudfront:CreateOriginAccessControl",
       "Resource": "*"
     },
     {
-      "Sid": "ReadOriginAccessControls",
+      "Sid": "ReadOAC",
       "Effect": "Allow",
       "Action": ["cloudfront:GetOriginAccessControl", "cloudfront:GetOriginAccessControlConfig"],
       "Resource": "arn:aws:cloudfront::ACCOUNT_ID:origin-access-control/*"
     },
     {
-      "Sid": "CreateTaggedDistribution",
+      "Sid": "CreateSite",
       "Effect": "Allow",
       "Action": "cloudfront:CreateDistribution",
       "Resource": "*",
@@ -26,7 +26,7 @@
       }
     },
     {
-      "Sid": "TagDistributionOnCreation",
+      "Sid": "TagSite",
       "Effect": "Allow",
       "Action": "cloudfront:TagResource",
       "Resource": "arn:aws:cloudfront::ACCOUNT_ID:distribution/*",
@@ -42,7 +42,7 @@
       }
     },
     {
-      "Sid": "ManageTaggedDistribution",
+      "Sid": "ManageSite",
       "Effect": "Allow",
       "Action": [
         "cloudfront:GetDistribution", "cloudfront:GetDistributionConfig",

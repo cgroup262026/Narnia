@@ -1,14 +1,11 @@
-function render({items,looks}) {
+function render({items,periods,favorites}) {
   const template = $('.columns .card');
   function draw() {
     const period = $('[name=period]:checked').value;
-    const now = new Date();
-    const start = period==='All Time'?'':new Date(Date.UTC(now.getUTCFullYear(),
-      now.getUTCMonth()-(period==='This Month'?0:2),1)).toISOString().slice(0,10);
-    const worn = looks.flatMap(l=>l.dates.filter(d=>d>=start).map(()=>l.ids));
-    const totals = [items.length,looks.filter(l=>l.favorite).length,worn.length];
+    const {wears,counts} = periods[period];
+    const totals = [items.length,favorites,wears];
     all('.summary strong').forEach((el,i)=>el.textContent=totals[i]);
-    const ranked = items.map(item=>({...item,n:worn.filter(ids=>ids.includes(item.id)).length}))
+    const ranked = items.map(item=>({...item,n:counts[item.id] || 0}))
       .sort((a,b)=>b.n-a.n);
     all('.columns section').forEach((section,i)=>{
       section.replaceChildren($('h2',section));

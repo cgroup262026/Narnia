@@ -12,9 +12,21 @@
       ],
       "Resource": [
         "arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:narnia-Requests-*",
-        "arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/lambda/narnia-ApiFunction-*",
-        "arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/lambda/narnia-Worker-*"
+        "arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/lambda/narnia-WardrobeFunction-*",
+        "arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/lambda/narnia-UploadFunction-*",
+        "arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/lambda/narnia-RecommendationFunction-*",
+        "arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/lambda/narnia-OutfitsFunction-*",
+        "arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/lambda/narnia-WearHistoryFunction-*",
+        "arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/lambda/narnia-StatisticsFunction-*",
+        "arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/lambda/narnia-AdminFunction-*",
+        "arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/lambda/narnia-ImageWorkerFunction-*"
       ]
+    },
+    {
+      "Sid": "ReadApiLogs",
+      "Effect": "Allow",
+      "Action": ["logs:DescribeLogStreams", "logs:GetLogEvents", "logs:FilterLogEvents"],
+      "Resource": "arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:narnia-Requests-*"
     },
     {
       "Sid": "InspectRegionalLogConfiguration",
