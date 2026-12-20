@@ -57,7 +57,7 @@ sam deploy --stack-name narnia --region us-east-1 --s3-bucket $deployBucket --s3
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\tools\publish.ps1
 ~~~
 
-The publish script reads stack outputs, generates ignored frontend/config.js (see [example](frontend/config.example.js)), syncs static files without deleting remote objects, and invalidates CloudFront. Repeat after changes and wait for invalidation. Use the printed HTTPS URL. Only its origin is allowed by API and photo CORS. Never publish AWS keys, client secrets or developer files in frontend/. Use only the site bucket for public content.
+The team shares [frontend/config.js](frontend/config.js) through Git. The publish script refreshes the public region, API URL and Cognito client ID from stack outputs, syncs static files without deleting remote objects, and invalidates CloudFront. Repeat after changes and wait for invalidation. Use the printed HTTPS URL. Only its origin is allowed by API and photo CORS. Never publish AWS keys, client secrets or developer files in frontend/. Use only the site bucket for public content.
 
 Register a user and verify by email. In the new pool, an authorized operator can promote the intended app admin using the actual Cognito username and PoolId output. Sign in again after membership changes, then open /pages/admin.html.
 

@@ -110,7 +110,7 @@ sam deploy --stack-name narnia --region us-east-1 --s3-bucket $deployBucket --s3
 
 ## 3. פרסום האתר
 
-ודאו שתיקיית frontend מכילה רק תוכן שמותר לפרסם. הסקריפט מסנכרן את תוכנה, למעט config.example.js.
+ודאו שתיקיית frontend מכילה רק תוכן שמותר לפרסם. הקובץ `frontend/config.js` משותף לצוות דרך Git. הסקריפט מעדכן את הגדרות החיבור הציבוריות בקובץ ומסנכרן את התיקייה כולה.
 
 ~~~powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\tools\publish.ps1
