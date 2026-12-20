@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/add-item.css">
+  <script defer src="../config.js"></script>
   <script defer src="../js/common.js"></script>
   <script defer src="../js/navigation.js"></script>
   <script defer src="../js/add-item.js"></script>
@@ -34,7 +35,7 @@
     <div class="intro"><h1>Add a New Item</h1><p>Every piece has its own magic. Let's make it part of your wardrobe!</p></div>
     <div class="card item-form">
       <div class="stack">
-        <label>Item Name<input type="text"></label>
+        <label>Item Name<input type="text" required maxlength="80"></label>
         <label>Category<select><option value="" disabled selected>Select category</option><option>Tops</option><option>Bottoms</option><option>Dresses</option><option>Jumpsuits</option><option>Outerwear</option><option>Sweaters</option><option>Shoes</option><option>Bags</option><option>Activewear</option></select></label>
         <fieldset>
           <legend>Color <output id="color"></output></legend>
@@ -70,11 +71,9 @@
         <img id="accepted" alt="Selected clothing" hidden>
         <button id="upload"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>Upload photo</button>
         <input hidden type="file" accept="image/*">
-        <!-- Camera capture is outside the prototype. -->
         <button disabled>Take a picture</button>
         <p role="alert"></p>
       </div>
-      <!-- Future upload and wardrobe services will save the item. -->
       <a class="button" href="my-closet.html">Save Item</a>
     </div>
     <dialog aria-label="Photo preview">

@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/statistics.css">
+  <script defer src="../config.js"></script>
   <script defer src="../js/common.js"></script>
   <script defer src="../js/navigation.js"></script>
   <script defer src="../js/statistics.js"></script>
@@ -30,7 +31,7 @@
     <a class="logout" href="../index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H3v16h7m-2-8h14m-5-5 5 5-5 5"/></svg>Log Out</a>
   </aside>
   <button class="shade" aria-label="Close navigation" tabindex="-1"></button>
-  <main>
+  <main hidden>
     <div class="intro"><h1>Your Wardrobe in Numbers</h1><p>Discover your style habits and the hidden gems in your wardrobe!</p></div>
     <div role="group" aria-label="Time period">
       <div class="choices">
@@ -39,7 +40,6 @@
       <label class="chip"><input type="radio" name="period" value="All Time" checked>All Time</label>
     </div>
     </div>
-    <!-- Only usage metrics will depend on the period. All counts are static here. -->
     <div class="summary">
       <div class="card"><strong>36</strong>Total Items</div>
       <div class="card"><strong>12</strong>Favorite Looks</div>
@@ -52,28 +52,12 @@
           <div><strong>Blue Jeans</strong><p>12 wears</p></div>
           <button class="button secondary" data-item="jeans" aria-haspopup="dialog">Style this item</button>
         </div>
-        <div class="card">
-          <div><strong>White Shirt</strong><p>10 wears</p></div>
-          <button class="button secondary" data-item="shirt" aria-haspopup="dialog">Style this item</button>
-        </div>
-        <div class="card">
-          <div><strong>Black Sneakers</strong><p>8 wears</p></div>
-          <button class="button secondary" data-item="sneakers" aria-haspopup="dialog">Style this item</button>
-        </div>
       </section>
       <section>
         <h2>Least Worn Items</h2>
         <div class="card">
           <div><strong>Pink Blazer</strong><p>0 wears</p></div>
           <button class="button secondary" data-item="blazer" aria-haspopup="dialog">Style this item</button>
-        </div>
-        <div class="card">
-          <div><strong>Green Skirt</strong><p>1 wear</p></div>
-          <button class="button secondary" data-item="skirt" aria-haspopup="dialog">Style this item</button>
-        </div>
-        <div class="card">
-          <div><strong>Denim Jacket</strong><p>3 wears</p></div>
-          <button class="button secondary" data-item="jacket" aria-haspopup="dialog">Style this item</button>
         </div>
       </section>
     </div>

@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/recommendation.css">
+  <script defer src="../config.js"></script>
   <script defer src="../js/common.js"></script>
   <script defer src="../js/navigation.js"></script>
   <script defer src="../js/recommendation.js"></script>
@@ -30,7 +31,7 @@
     <a class="logout" href="../index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H3v16h7m-2-8h14m-5-5 5 5-5 5"/></svg>Log Out</a>
   </aside>
   <button class="shade" aria-label="Close navigation" tabindex="-1"></button>
-  <main>
+  <main hidden>
     <div class="intro"><h1>Let the Magic Choose Your Look</h1><p>Tell us your plans, and we'll find the perfect outfit from your wardrobe!</p></div>
     <div class="recommendation">
       <section class="card stack" aria-label="Preferences">
@@ -61,7 +62,6 @@
           <label><input type="radio" name="style"> Minimalist</label>
           <label><input type="radio" name="style"> Streetwear</label>
         </fieldset>
-        <!-- Future recommendation service. No requests or simulated generation. -->
         <button class="button" disabled>Generate Looks</button>
       </section>
       <section class="card preview" aria-label="Example looks">
@@ -69,17 +69,7 @@
         <div class="example">
           <button class="worn" aria-label="Worn" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></button>
           <button class="heart" aria-label="Favorite" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z"/></svg></button>
-          <div class="outfit"><img src="../assets/images/clothing/tee.png" alt="Brown T-shirt"><img src="../assets/images/clothing/jeans.png" alt="Light Blue Cargo Jeans"><img src="../assets/images/clothing/sneakers.png" alt="Black Sneakers"></div>
-        </div>
-        <div class="example" hidden>
-          <button class="worn" aria-label="Worn" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></button>
-          <button class="heart" aria-label="Favorite" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z"/></svg></button>
-          <div class="outfit"><img src="../assets/images/clothing/shirt.svg" alt="White Shirt"><img src="../assets/images/clothing/skirt.svg" alt="Green Skirt"><img src="../assets/images/clothing/flat.svg" alt="Pink Flats"></div>
-        </div>
-        <div class="example" hidden>
-          <button class="worn" aria-label="Worn" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></button>
-          <button class="heart" aria-label="Favorite" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7 17 0 27 4 21 12Z"/></svg></button>
-          <div class="outfit"><img src="../assets/images/clothing/shirt.svg" alt="White Shirt"><img src="../assets/images/clothing/jeans.png" alt="Light Blue Cargo Jeans"><img src="../assets/images/clothing/bag.svg" alt="Brown Bag"></div>
+          <div class="outfit"><img alt=""><img alt=""><img alt=""></div>
         </div>
         <div class="pager">
           <button aria-label="Previous look"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -95,7 +85,6 @@
           <p id="insufficient" hidden>Not Enough Items</p>
         </div>
         <h2>Customize Your Look</h2>
-        <!-- Future regeneration and replacement actions. -->
         <button class="button secondary" disabled>Regenerate Look</button>
         <button class="button secondary" disabled>Change an Item</button>
       </section>

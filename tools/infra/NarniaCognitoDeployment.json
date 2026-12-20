@@ -1,0 +1,54 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CreateTaggedPool",
+      "Effect": "Allow",
+      "Action": "cognito-idp:CreateUserPool",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestedRegion": "us-east-1",
+          "aws:RequestTag/Project": "narnia",
+          "aws:RequestTag/DeploymentStack": "narnia"
+        }
+      }
+    },
+    {
+      "Sid": "ApplyProjectTagOnCreation",
+      "Effect": "Allow",
+      "Action": "cognito-idp:TagResource",
+      "Resource": "arn:aws:cognito-idp:us-east-1:ACCOUNT_ID:userpool/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/Project": "narnia",
+          "aws:RequestTag/DeploymentStack": "narnia"
+        },
+        "StringEqualsIfExists": {
+          "aws:ResourceTag/Project": "narnia",
+          "aws:ResourceTag/DeploymentStack": "narnia"
+        }
+      }
+    },
+    {
+      "Sid": "ManageNarniaPoolClientAndGroups",
+      "Effect": "Allow",
+      "Action": [
+        "cognito-idp:DescribeUserPool", "cognito-idp:UpdateUserPool",
+        "cognito-idp:DeleteUserPool", "cognito-idp:GetUserPoolMfaConfig",
+        "cognito-idp:ListTagsForResource", "cognito-idp:TagResource",
+        "cognito-idp:CreateUserPoolClient", "cognito-idp:DescribeUserPoolClient",
+        "cognito-idp:UpdateUserPoolClient", "cognito-idp:DeleteUserPoolClient",
+        "cognito-idp:CreateGroup", "cognito-idp:GetGroup",
+        "cognito-idp:UpdateGroup", "cognito-idp:DeleteGroup"
+      ],
+      "Resource": "arn:aws:cognito-idp:us-east-1:ACCOUNT_ID:userpool/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/Project": "narnia",
+          "aws:ResourceTag/DeploymentStack": "narnia"
+        }
+      }
+    }
+  ]
+}

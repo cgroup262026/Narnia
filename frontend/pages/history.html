@@ -9,7 +9,9 @@
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/history.css">
+  <script defer src="../config.js"></script>
   <script defer src="../js/common.js"></script>
+  <script defer src="../js/history.js"></script>
   <script defer src="../js/navigation.js"></script>
 </head>
 <body class="app">
@@ -29,7 +31,7 @@
     <a class="logout" href="../index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H3v16h7m-2-8h14m-5-5 5 5-5 5"/></svg>Log Out</a>
   </aside>
   <button class="shade" aria-label="Close navigation" tabindex="-1"></button>
-  <main>
+  <main hidden>
     <div class="intro"><h1>Your Style Story</h1><p>Every outfit has a story. Take a look back at your magical fashion journey!</p></div>
     <div class="columns">
       <label>Filter by Occasion<select><option value="" selected>All occasions</option><option>Casual</option><option>Work</option><option>Date</option><option>Sport</option><option>Formal</option><option>Party</option></select></label>
@@ -38,33 +40,8 @@
     <div class="grid">
       <article class="card product">
         <p><span>02/11/2025</span>Casual</p>
-        <div class="outfit"><img src="../assets/images/clothing/tee.png" alt="Brown T-shirt"><img src="../assets/images/clothing/jeans.png" alt="Light Blue Cargo Jeans"><img src="../assets/images/clothing/sneakers.png" alt="Black Sneakers"></div>
+        <div class="outfit"><img alt=""><img alt=""><img alt=""></div>
         <div class="caption">Brown T-shirt · Light Blue Cargo Jeans · Black Sneakers</div>
-      </article>
-      <article class="card product">
-        <p><span>25/05/2025</span>Work</p>
-        <div class="outfit"><img src="../assets/images/clothing/shirt.svg" alt="White Shirt"><img src="../assets/images/clothing/skirt.svg" alt="Green Skirt"><img src="../assets/images/clothing/flat.svg" alt="Pink Flats"></div>
-        <div class="caption">White Shirt · Green Skirt · Pink Flats</div>
-      </article>
-      <article class="card product">
-        <p><span>07/06/2026</span>Date</p>
-        <div class="outfit"><img src="../assets/images/clothing/shirt.svg" alt="White Shirt"><img src="../assets/images/clothing/jeans.png" alt="Light Blue Cargo Jeans"><img src="../assets/images/clothing/bag.svg" alt="Brown Bag"></div>
-        <div class="caption">White Shirt · Light Blue Cargo Jeans · Brown Bag</div>
-      </article>
-      <article class="card product">
-        <p><span>20/07/2026</span>Date</p>
-        <div class="outfit"><img src="../assets/images/clothing/tee.png" alt="Brown T-shirt"><img src="../assets/images/clothing/skirt.svg" alt="Green Skirt"><img src="../assets/images/clothing/bag.svg" alt="Brown Bag"></div>
-        <div class="caption">Brown T-shirt · Green Skirt · Brown Bag</div>
-      </article>
-      <article class="card product">
-        <p><span>30/09/2025</span>Sport</p>
-        <div class="outfit"><img src="../assets/images/clothing/shirt.svg" alt="White Shirt"><img src="../assets/images/clothing/jeans.png" alt="Light Blue Cargo Jeans"><img src="../assets/images/clothing/sneakers.png" alt="Black Sneakers"></div>
-        <div class="caption">White Shirt · Light Blue Cargo Jeans · Black Sneakers</div>
-      </article>
-      <article class="card product">
-        <p><span>05/06/2026</span>Casual</p>
-        <div class="outfit"><img src="../assets/images/clothing/tee.png" alt="Brown T-shirt"><img src="../assets/images/clothing/skirt.svg" alt="Green Skirt"><img src="../assets/images/clothing/flat.svg" alt="Pink Flats"></div>
-        <div class="caption">Brown T-shirt · Green Skirt · Pink Flats</div>
       </article>
     </div>
   </main>
