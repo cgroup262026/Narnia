@@ -1,5 +1,27 @@
 const fields = all('input,select');
 fields.forEach(field => field.required = true);
+fields.filter(field=>field.type==='password').forEach((input,index)=>{
+  const label = input.closest('label');
+  const wrapper = document.createElement('div');
+  wrapper.className = 'password-field';
+  label.before(wrapper);
+  wrapper.append(label);
+  input.id ||= 'auth-password-' + (index+1);
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'password-toggle';
+  toggle.setAttribute('aria-controls',input.id);
+  toggle.setAttribute('aria-label','Show password');
+  toggle.setAttribute('aria-pressed','false');
+  toggle.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="m3 3 18 18"/></svg>';
+  toggle.onclick = () => {
+    const visible = input.type==='password';
+    input.type = visible?'text':'password';
+    toggle.setAttribute('aria-label',visible?'Hide password':'Show password');
+    toggle.setAttribute('aria-pressed',String(visible));
+  };
+  wrapper.append(toggle);
+});
 function passwordProblems(password) {
   const problems = [];
   if (password.length<8) problems.push('Use at least 8 characters.');
@@ -16,7 +38,7 @@ function passwordProblems(password) {
 function requireEmailDelivery(result) {
   const delivery = result?.CodeDeliveryDetails;
   if (delivery?.DeliveryMedium!=='EMAIL' || !delivery.Destination) {
-    throw Error('The email service did not confirm a verification code request. Please try again, or select Verify your email on the login page to request a code.');
+    throw Error('The email service did not confirm a verification code request. Please try registering again with the same email, or log in to request a new code.');
   }
   return result;
 }
@@ -113,7 +135,7 @@ if (page==='index') {
     sessionStorage.removeItem('verifiedEmail');
   }
 }
-if (page==='reset-password') action($('button'),async()=>{
+if (page==='reset-password') action($('#resend-code'),async()=>{
   await cognito('ForgotPassword',{Username:sessionStorage.resetEmail});
   message('Code sent.');
 });

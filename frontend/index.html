@@ -22,13 +22,13 @@
     <section class="card stack">
       <h1>Let the magic begin</h1>
       <p>Welcome to NARNIA</p>
-      <label>Email<input type="email"></label>
-      <label>Password<input type="password"></label>
+      <label>Email<input type="email" aria-describedby="login-message"></label>
+      <label>Password<input type="password" autocomplete="current-password" aria-describedby="login-message"></label>
+      <p id="login-message" class="auth-notice" role="status" aria-atomic="true" hidden></p>
       <a class="button" href="pages/home.html">Login</a>
       <span class="separator">or</span>
       <a class="button secondary" href="pages/register.html">Subscribe</a>
       <a href="pages/forgot-password.html">Forgot your password?</a>
-      <a href="pages/verify-email.html">Verify your email</a>
     </section>
   </main>
 </body>

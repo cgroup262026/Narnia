@@ -2,14 +2,14 @@ const $ = (s, root = document) => root.querySelector(s);
 const all = (s, root = document) => [...root.querySelectorAll(s)];
 const page = location.pathname.split('/').pop().split('.')[0] || 'index';
 const cfg = window.NARNIA;
-const inlineNotice = $('.item-form .photo [role=alert], .register .auth-notice');
+const inlineNotice = $('.item-form .photo [role=alert], .auth .auth-notice');
 const notice = inlineNotice || document.createElement('p');
 if (!inlineNotice) notice.setAttribute('role', 'status');
 function message(text, kind='status') {
   if (!inlineNotice) ($('dialog[open]') || $('main')).prepend(notice);
   notice.textContent = text;
   notice.dataset.kind = kind;
-  if (!inlineNotice || page==='register') notice.hidden = !text;
+  if (!inlineNotice || notice.classList.contains('auth-notice')) notice.hidden = !text;
 }
 function action(button, fn) {
   button.removeAttribute('disabled');

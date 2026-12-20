@@ -21,8 +21,9 @@
     <form class="card stack">
       <h1>Verify your email</h1>
       <p>Enter the latest code sent to your email. If it hasn't arrived, check your spam folder or choose Resend Code.</p>
-      <label>Email<input type="email" name="email" autocomplete="email" required></label>
-      <label>Verification Code<input type="text" name="code" autocomplete="one-time-code" required></label>
+      <label>Email<input type="email" name="email" autocomplete="email" aria-describedby="verification-message" required></label>
+      <label>Verification Code<input type="text" name="code" autocomplete="one-time-code" aria-describedby="verification-message" required></label>
+      <p id="verification-message" class="auth-notice" role="status" aria-atomic="true" hidden></p>
       <button class="button" type="submit">Verify Email</button>
       <button id="resend-code" type="button">Resend Code</button>
       <a href="../index.html">Back to login</a>
