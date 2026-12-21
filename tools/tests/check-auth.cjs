@@ -10,7 +10,7 @@ const failure = (type,message) => ({ok:false,data:{__type:'cognito#'+type,messag
 const emailCode = () => ({data:{CodeDeliveryDetails:{
   DeliveryMedium:'EMAIL',AttributeName:'email',Destination:'s***@e***.com'
 }}});
-const success = operation => ['SignUp','ResendConfirmationCode'].includes(operation) ? emailCode() : {};
+const success = operation => ['SignUp','ResendConfirmationCode','ForgotPassword'].includes(operation) ? emailCode() : {};
 
 function open(t,file,{storage={},respond=success}={}) {
   const errors = [];
@@ -55,6 +55,70 @@ function open(t,file,{storage={},respond=success}={}) {
     storage:()=>Object.fromEntries(Object.entries(w.sessionStorage))
   };
 }
+
+test('recovery stays on the email form without email delivery details',async t=>{
+  const f=open(t,'pages/forgot-password.html',{respond:()=>({})});
+  f.d.querySelector('main input').value=email;
+  await f.click('main .button');
+  assert.ok(!f.d.querySelector('#recovery').open);
+  assert.match(f.message(),/reset code by email/);
+});
+
+test('reset code expires at 60 seconds, resend restarts it and only passwords remain on reset',async t=>{
+  const f=open(t,'pages/forgot-password.html');
+  let now=100000;
+  f.w.Date.now=()=>now;
+  f.d.querySelector('main input').value=email;
+  await f.click('main .button');
+  const dialog=f.d.querySelector('#recovery');
+  assert.ok(dialog.open);
+  const code=dialog.querySelector('input');
+  const submit=value=>{
+    code.value=value;
+    dialog.querySelector('form').onsubmit({preventDefault(){}});
+  };
+  submit('12345a');
+  assert.ok(dialog.open);
+  now+=60000;
+  submit('012345');
+  assert.ok(code.disabled);
+  assert.deepEqual(f.storage(),{});
+  await f.click('#resend-code');
+  assert.equal(code.value,'');
+  assert.equal(code.disabled,false);
+  assert.deepEqual(f.calls.map(c=>c.operation),['ForgotPassword','ForgotPassword']);
+  now+=59000;
+  submit('012345');
+  assert.equal(dialog.open,false);
+  const r=open(t,'pages/reset-password.html',{storage:f.storage()});
+  assert.deepEqual(r.storage(),{});
+  const inputs=[...r.d.querySelectorAll('input')];
+  assert.deepEqual(inputs.map(i=>i.type),['password','password']);
+  inputs[0].value=password;
+  inputs[1].value=password+'x';
+  await r.click('.button');
+  assert.equal(r.calls.length,0);
+  inputs[1].value=password;
+  await r.click('.button');
+  assert.deepEqual(r.calls,[{operation:'ConfirmForgotPassword',body:{
+    ClientId:'test-client',Username:email,Password:password,ConfirmationCode:'012345'
+  }}]);
+});
+
+test('a rejected reset code returns to the dialog without storing the password or code',async t=>{
+  const deadline=Date.now()+30000;
+  const r=open(t,'pages/reset-password.html',{
+    storage:{passwordReset:JSON.stringify({email,deadline,code:'012345'})},
+    respond:()=>failure('CodeMismatchException','Invalid code')
+  });
+  r.d.querySelectorAll('input').forEach(i=>i.value=password);
+  await r.click('.button');
+  assert.deepEqual(r.storage(),{resetRetry:JSON.stringify({email,deadline})});
+  const f=open(t,'pages/forgot-password.html',{storage:r.storage()});
+  assert.ok(f.d.querySelector('#recovery').open);
+  assert.match(f.d.querySelector('#code-status').textContent,/Incorrect code/);
+  assert.deepEqual(f.storage(),{});
+});
 
 function register(form) {
   const values = ['Ann','Example','Female','2000-01-01',email,password,password];

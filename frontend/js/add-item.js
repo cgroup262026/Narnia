@@ -94,7 +94,7 @@ function render(catalog) {
       resultText.textContent = 'All fields are filled. Clear a field to get another suggestion.';
       return;
     }
-    clearItem.disabled = upload.disabled = camera.disabled = autofill.disabled = $('#clear-suggestions').disabled = true;
+    clearItem.disabled = upload.disabled = camera.disabled = autofill.disabled = true;
     save.setAttribute('aria-disabled','true');
     resultText.textContent = 'Finding the details in your photo…';
     try {
@@ -116,7 +116,7 @@ function render(catalog) {
       resultText.textContent = '';
       throw Error(error.message || 'Try again or fill in your details manually.');
     } finally {
-      clearItem.disabled = camera.disabled = upload.disabled = autofill.disabled = $('#clear-suggestions').disabled = false;
+      clearItem.disabled = camera.disabled = upload.disabled = autofill.disabled = false;
       save.removeAttribute('aria-disabled');
     }
   });

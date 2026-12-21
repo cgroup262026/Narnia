@@ -20,7 +20,10 @@ const fs = require('node:fs');
       '/api/wardrobe':{items}, '/api/looks':{looks:[]},
       '/api/statistics':{periods:{'All Time':{wears:1,counts:{Shirt:1}}},favorites:0},
       '/api/catalog':{categories:['Tops'],styles:['Casual']},
-      '/api/recommendations':{looks:[{ids:['Shirt','Jeans','Boots'],explanation:'Test look'}]}
+      '/api/recommendations':{looks:[
+        {ids:['Shirt','Jeans','Boots'],explanation:'Test look'},
+        {ids:['Shirt','Jacket','Jeans','Boots'],explanation:'Long styling advice. '.repeat(22)}
+      ]}
     };
     await page.route('**/*',route=>{
       const req = route.request(), url = new URL(req.url()), path = url.pathname;
@@ -83,6 +86,7 @@ const fs = require('node:fs');
     await page.goto('https://local.test/pages/statistics.html');
     await page.locator('.columns section').first().getByText('Style this item').click();
     await page.click('#us');
+    await page.waitForURL('**/recommendation.html*');
     await page.locator('.outfit img[alt=Shirt]').waitFor();
     assert.deepEqual(writes,[{item:'Shirt'}]);
     await page.reload();
@@ -160,6 +164,18 @@ const fs = require('node:fs');
     await checkCorners(2);
     await page.setViewportSize({width:1366,height:850});
     await checkCorners(2);
+    const sizes=()=>page.locator('.recommendation > section, .stylist-note').evaluateAll(
+      panels=>panels.map(panel=>[panel.offsetWidth,panel.offsetHeight]));
+    for(const width of [1366,1024,390]){
+      await page.setViewportSize({width,height:850});
+      const before=await sizes();
+      assert.equal(before.length,4);
+      await page.click('[aria-label="Next look"]');
+      assert.match(await page.locator('#explanation').textContent(),/Long styling/);
+      assert.deepEqual(await sizes(),before,'Panel sizes changed at '+width);
+      await page.click('[aria-label="Previous look"]');
+      assert.deepEqual(await sizes(),before);
+    }
     assert.equal(writes.length,1,'Editing should send no additional requests');
     assert.deepEqual(errors,[]);
     console.log('Mobile admin and outfit popup checks passed');

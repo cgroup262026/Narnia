@@ -52,7 +52,6 @@
 }
 #ai-result { margin: 6px 0 0; color: var(--forest); font-weight: 600; }
 #ai-result:empty { display: none; }
-#clear-suggestions { padding: 8px; color: var(--forest); text-decoration: underline; text-underline-offset: 3px; }
 .item-form .button[aria-disabled=true] { cursor: wait; opacity: .65; }
 .save-item { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: min(100%, 352px); justify-self: center; }
 .save-item .button { min-width: 0; width: 100%; padding-inline: 8px; }

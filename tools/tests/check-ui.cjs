@@ -58,7 +58,7 @@ async function check(file,empty) {
     assert.equal(d.querySelectorAll('.palette input[type=radio]').length,14);
     assert.deepEqual([...d.querySelectorAll('[name=season]')].map(el=>el.value),['Summer','Spring','Winter','Fall']);
     assert.deepEqual([...d.querySelectorAll('main button, main a.button')].map(el=>el.textContent.trim() || el.getAttribute('aria-label')),
-      ['Upload photo','Take a picture','Autofill with AI','i','Clear AI suggestions','Save Item','Clear','Close dialog','Approve','Retake picture']);
+      ['Upload photo','Take a picture','Autofill with AI','i','Save Item','Clear','Close dialog','Approve','Retake picture']);
     const info=d.querySelector('#ai-info'), help=d.querySelector('#ai-help');
     assert.ok(help.hidden);
     info.click();

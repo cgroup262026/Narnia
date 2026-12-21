@@ -148,3 +148,28 @@
     mask-image: linear-gradient(black 86%, transparent);
   }
 }
+#recovery p { margin: 0; }
+#recovery form {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+#recovery label { display: grid; gap: 8px; }
+#recovery .popup-actions { margin-top: 4px; }
+#recovery input {
+  margin: 0;
+  min-width: 0;
+  text-align: center;
+  font-size: 1.35rem;
+  letter-spacing: .28em;
+  font-variant-numeric: tabular-nums;
+}
+#code-time {
+  justify-self: center;
+  background: var(--sage);
+  border-radius: 18px;
+  padding: 5px 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--forest);
+}
+#code-status { color: var(--walnut); }

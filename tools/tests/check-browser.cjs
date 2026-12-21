@@ -70,11 +70,9 @@ const [site,api]=process.argv.slice(2);
         await p.waitForSelector('#autofill:enabled');
         assert.equal(await p.inputValue('[name=name]'),'Blue Tee');
         await p.fill('[name=name]',name);
-        await p.click('#clear-suggestions');
         assert.equal(await p.inputValue('[name=name]'),name);
-        assert.equal(await p.inputValue('[name=category]'),'');
+        assert.equal(await p.inputValue('[name=category]'),category);
         assert.equal(await p.inputValue('[name=color]:checked'),'Blue');
-        await p.locator('select').first().selectOption(category);
       }
       await p.click('a.button[href="my-closet.html"]');
       await p.waitForURL('**/my-closet.html',{timeout:14000});

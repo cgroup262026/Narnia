@@ -18,6 +18,7 @@ function render({items,looks}) {
     current = (index+choices.length)%choices.length;
     const look = choices[current];
     outfit(card,look,items);
+    explanation.scrollTop = 0;
     explanation.textContent = look.explanation || 'You styled this look yourself. The original note applied to the previous combination.';
     $('span',pager).textContent = 'Look '+(current+1)+' of '+choices.length;
     card.hidden = pager.hidden = again.disabled = edit.disabled = accessories.disabled = false;

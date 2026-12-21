@@ -1,4 +1,4 @@
-const fields = all('input,select');
+const fields = all('main input,main select');
 fields.forEach(field => field.required = true);
 fields.filter(field=>field.type==='password').forEach((input,index)=>{
   const label = input.closest('label');
@@ -35,9 +35,10 @@ function passwordProblems(password) {
   if (/\s/.test(password)) problems.push('Remove spaces and other whitespace.');
   return problems;
 }
-function requireEmailDelivery(result) {
+function requireEmailDelivery(result, recovery=false) {
   const delivery = result?.CodeDeliveryDetails;
   if (delivery?.DeliveryMedium!=='EMAIL' || !delivery.Destination) {
+    if (recovery) throw Error('Unable to request a reset code by email. Check your email address and try again.');
     throw Error('The email service did not confirm a verification code request. Please try registering again with the same email, or log in to request a new code.');
   }
   return result;
@@ -76,16 +77,25 @@ function invalidField(field) {
   message(field.validationMessage, 'Check your '+label.toLowerCase(), field);
   return true;
 }
+// Carry the code across one navigation only. Cognito verifies it with the new password.
+const reset = page==='reset-password' ? JSON.parse(sessionStorage.getItem('passwordReset')) : null;
+if (page==='reset-password') {
+  sessionStorage.removeItem('passwordReset');
+  if (!reset?.code || !reset.email) location.replace('forgot-password.html');
+  window.addEventListener('pagehide',()=>{ if (reset) reset.code=''; });
+  window.addEventListener('pageshow',event=>{
+    if (event.persisted) location.replace('forgot-password.html');
+  });
+}
 action($('.button'), async () => {
   if (fields.some(invalidField)) return;
   const values = fields.map(f=>f.value);
   const [first,last,gender,birthdate,email,password,repeat] = values;
   if (page==='index') return signIn(first,last);
   if (page==='forgot-password') {
-    await cognito('ForgotPassword',{Username:first});
-    sessionStorage.resetEmail = first;
-    location.assign('reset-password.html');
-    return;
+    const address=first.trim();
+    requireEmailDelivery(await cognito('ForgotPassword',{Username:address}),true);
+    return showResetCode(address,Date.now()+60000);
   }
   if (page==='verify-email') {
     const Username = first.trim();
@@ -112,10 +122,21 @@ action($('.button'), async () => {
     }
     requireEmailDelivery(result);
     confirmEmail(Username);
-  } else {
-    if (values.at(-1)!==values.at(-2)) throw Error('Passwords do not match.');
-    await cognito('ConfirmForgotPassword',{Username:sessionStorage.resetEmail,ConfirmationCode:first,Password:last});
-    sessionStorage.removeItem('resetEmail');
+  } else if (page==='reset-password' && reset?.code) {
+    if (first!==last) throw Error('Passwords do not match.');
+    const problems = passwordProblems(first);
+    if (problems.length) throw Error(problems.join('\n'));
+    try {
+      await cognito('ConfirmForgotPassword',{Username:reset.email,ConfirmationCode:reset.code,Password:first});
+    } catch (error) {
+      if (!['CodeMismatchException','ExpiredCodeException'].includes(error.name)) throw error;
+      reset.code='';
+      if (error.name==='ExpiredCodeException') reset.deadline=0;
+      sessionStorage.setItem('resetRetry',JSON.stringify({email:reset.email,deadline:reset.deadline}));
+      location.replace('forgot-password.html');
+      return;
+    }
+    reset.code='';
     logout();
   }
 });
@@ -142,7 +163,67 @@ if (page==='index') {
     sessionStorage.removeItem('verifiedEmail');
   }
 }
-if (page==='reset-password') action($('#resend-code'),async()=>{
-  await cognito('ForgotPassword',{Username:sessionStorage.resetEmail});
-  message('Use the new code to reset your password.', 'Code sent');
-});
+function showResetCode(email,deadline,retry=false) {
+  const box = $('#recovery'), input = $('input',box), timer = $('#code-time');
+  const submit = $('button[type=submit]',box), resend = $('#resend-code');
+  const status = $('#code-status');
+  function tick() {
+    const seconds = Math.max(0,Math.ceil((deadline-Date.now())/1000));
+    timer.textContent = seconds ? 'Time left: '+(seconds===60?'1:00':'0:'+String(seconds).padStart(2,'0')) : 'Time is up. Select Resend Code to try again.';
+    input.disabled = !seconds || resend.disabled;
+    submit.disabled = input.disabled || !input.validity.valid;
+    if (!seconds) {
+      clearInterval(interval);
+      input.value='';
+      status.hidden=true;
+    }
+  }
+  let interval = setInterval(tick,1000);
+  let active=true;
+  box.onclose = ()=>{ active=false; clearInterval(interval); input.value=''; };
+  status.hidden = !retry;
+  status.textContent = 'Incorrect code. Check your email and try again.';
+  input.value='';
+  input.oninput=tick;
+  $('form',box).onsubmit=event=>{
+    event.preventDefault();
+    tick();
+    if (submit.disabled) return;
+    sessionStorage.setItem('passwordReset',JSON.stringify({email,deadline,code:input.value}));
+    box.close();
+    location.assign('reset-password.html');
+  };
+  action(resend,async()=>{
+    resend.disabled=true;
+    tick();
+    try {
+      requireEmailDelivery(await cognito('ForgotPassword',{Username:email}),true);
+    } finally {
+      if (active && box.open) {
+        resend.disabled=false;
+        tick();
+      }
+    }
+    if (!active || !box.open) return;
+    clearInterval(interval);
+    deadline=Date.now()+60000;
+    input.value='';
+    status.textContent='New code requested. Use the latest email.';
+    status.hidden=false;
+    interval=setInterval(tick,1000);
+    tick();
+    input.focus();
+  });
+  tick();
+  box.showModal();
+  (input.disabled ? resend : input).focus();
+}
+if (page==='forgot-password') {
+  sessionStorage.removeItem('passwordReset');
+  const retry = JSON.parse(sessionStorage.getItem('resetRetry'));
+  sessionStorage.removeItem('resetRetry');
+  if (retry) {
+    fields[0].value=retry.email;
+    showResetCode(retry.email,retry.deadline,true);
+  }
+}

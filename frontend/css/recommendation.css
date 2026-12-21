@@ -55,7 +55,8 @@ section:last-child { text-align: center; }
   }
   .intro { margin-bottom: 2dvh; }
   .recommendation {
-    grid-template-columns: 1.08fr 1.12fr 1fr;
+    max-width: 1320px;
+    grid-template-columns: 1.08fr 1.42fr 1fr;
     gap: clamp(10px, 1.4vw, 22px);
   }
   .stack {
@@ -94,19 +95,6 @@ section:last-child { text-align: center; }
 @media (max-width: 640px) {
   .recommendation { grid-template-columns: 1fr; }
 }
-.preview.card {
-  background: radial-gradient(ellipse at center,white 63%,#eee1cb 95%);
-  border-color: var(--gold);
-  box-shadow: var(--shadow),inset 0 0 0 5px #ffffff90;
-}
-.preview::after {
-  content: "";
-  position: absolute;
-  inset: 9px 9px 66px;
-  border: 1px solid #ad864c85;
-  border-radius: 50% 50% 4px 4px / 32% 32% 4px 4px;
-  pointer-events: none;
-}
 .preview .outfit {
   padding-bottom: 14px;
   position: relative;
@@ -123,16 +111,9 @@ section:last-child { text-align: center; }
 .pager button:enabled:hover { background: var(--forest); color: white; }
 .app .recommendation .stack { box-shadow: var(--binding),var(--shadow); }
 .app .recommendation .preview {
-  background: radial-gradient(ellipse at center, white 63%,#ecdfc4);
+  background: white;
+  border-color: var(--gold);
   box-shadow: inset 0 0 0 4px var(--paper),inset 0 0 0 5px var(--gold),0 10px 28px #72541a25;
-}
-.recommendation .preview:has(.example:not([hidden]))::before {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 32px #d99f4830;
 }
 .app .recommendation .stylist-note {
   margin-top: 12px;
@@ -152,6 +133,12 @@ section:last-child { text-align: center; }
   color: var(--ivory);
   font: 550 clamp(1.15rem,1.45vw,1.35rem)/1.38 var(--display);
   text-wrap: pretty;
+  overflow-wrap: anywhere;
+  height: 5lh;
+  overflow-y: auto;
+  align-content: safe center;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) transparent;
 }
 .stylist-note::after { content: "✦"; display: block; margin-top: 12px; color: var(--brass); }
 @media (min-width:760px) {
@@ -159,4 +146,5 @@ section:last-child { text-align: center; }
   .recommendation section:last-child,
   .recommendation .stylist-note { display: flex; flex-direction: column; }
   .recommendation .stylist-note { flex: 1; justify-content: center; }
+  .stylist-note #explanation { flex: 1 1 0; min-height: 4lh; height: auto; contain: size; }
 }
