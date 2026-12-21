@@ -18,7 +18,8 @@ function render({items,periods,favorites}) {
         $('p',card).textContent = item.n===1 ? '1 wear' : item.n+' wears';
         $('button',card).onclick = ()=>{
           $('#item-name').textContent = item.name;
-          $('#us').href = 'recommendation.html?item='+item.id;
+          $('#us').href = 'recommendation.html?item='+encodeURIComponent(item.id);
+          $('#us').onclick = ()=>sessionStorage.setItem('styleOnce',item.id);
           $('#you').href = 'my-closet.html?item='+item.id+'#look';
           $('#stylist').showModal();
         };

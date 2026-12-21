@@ -11,6 +11,6 @@ section .button { padding-inline: 10px; }
   padding: 14px 18px;
   line-height: 1.5;
 }
-.ranking-note { margin: 0 0 24px; border-block: 1px solid var(--gold); text-wrap: pretty; }
+.ranking-note { margin-block: 0 24px; border-block: 1px solid var(--gold); text-wrap: pretty; }
 .ranking-note strong, .ranking-empty { font: 650 1.2rem/1.4 var(--display); }
 .app main section .card { border-width: 0 0 1px; box-shadow: none; border-radius: 12px; }

@@ -18,6 +18,7 @@ const fs = require('node:fs');
     const data = {
       '/api/admin':{users:[{id:'1',name:'Alex'}],logins:1,categories:['Tops'],styles:['Formal']},
       '/api/wardrobe':{items}, '/api/looks':{looks:[]},
+      '/api/statistics':{periods:{'All Time':{wears:1,counts:{Shirt:1}}},favorites:0},
       '/api/catalog':{categories:['Tops'],styles:['Casual']},
       '/api/recommendations':{looks:[{ids:['Shirt','Jeans','Boots'],explanation:'Test look'}]}
     };
@@ -63,7 +64,31 @@ const fs = require('node:fs');
     }), 'Item details should open inside the mobile viewport');
     await details.locator('.close').click();
     assert.equal(await page.evaluate(()=>scrollY),offset);
+    await page.click('#build');
+    const builder = page.locator('#look');
+    assert.equal(await builder.locator('.heart').count(),0);
+    const accessories = builder.locator('[data-slot=accessories]');
+    assert.equal(await accessories.count(),1);
+    await accessories.locator('.choose').click();
+    const selectExtra = name=>accessories.locator('.options').getByRole('button',{name:new RegExp(name)}).click();
+    await selectExtra('Scarf');
+    await selectExtra('Shawl');
+    await selectExtra('Hat');
+    assert.equal(await accessories.locator('.choose img').count(),2);
+    assert.ok(await accessories.getByRole('button',{name:/Belt/}).isDisabled());
+    await selectExtra('Hat');
+    assert.equal(await accessories.locator('.choose img').count(),1);
+    await page.keyboard.press('Escape');
 
+    await page.goto('https://local.test/pages/statistics.html');
+    await page.locator('.columns section').first().getByText('Style this item').click();
+    await page.click('#us');
+    await page.locator('.outfit img[alt=Shirt]').waitFor();
+    assert.deepEqual(writes,[{item:'Shirt'}]);
+    await page.reload();
+    await page.waitForSelector('.recommendation .button:enabled');
+    assert.equal(writes.length,1,'Reload should not generate another look');
+    writes.length=0;
     await page.goto('https://local.test/pages/recommendation.html');
     for (const key of ['occasion','weather']) await page.locator('label:has([name='+key+'])').first().click();
     await page.click('.recommendation .button');
@@ -83,12 +108,36 @@ const fs = require('node:fs');
       await editor.waitFor({state:'hidden'});
       assert.equal(await page.locator('.outfit img').first().getAttribute('alt'),cancel?'Shirt':'Sweater');
     }
-    for (const name of ['Jacket','Scarf','Hat']) {
-      await start('add');
-      if(name==='Hat') assert.equal(await editor.getByText('Shawl').count(),0);
-      await pick(name);
-    }
-    assert.deepEqual(await pieces(),['Sweater','Jacket','Jeans','Scarf','Hat','Boots']);
+    await start('add');
+    assert.equal(await editor.getByText('Scarf').count(),0);
+    await pick('Jacket');
+    await page.click('#add-accessories');
+    await pick('Shawl');
+    await pick('Scarf');
+    assert.equal(await editor.locator('[aria-pressed=true]').count(),1);
+    await pick('Hat');
+    assert.ok(await editor.getByRole('button',{name:'Belt'}).isDisabled());
+    await page.click('#apply-accessories');
+    assert.deepEqual(await pieces(),['Sweater','Jacket','Scarf','Hat','Jeans','Boots']);
+    const checkCorners=async count=>{
+      const row=page.locator('.outfit-row').first();
+      assert.equal(await row.locator('.accessory').count(),count);
+      const bounds=await row.boundingBox();
+      const right=await row.locator('.accessory').first().boundingBox();
+      const clothes=await row.locator('img:not(.accessory)').evaluateAll(imgs=>imgs.map(img=>img.getBoundingClientRect().toJSON()));
+      assert.equal(right.y,bounds.y);
+      assert.ok(right.x>=clothes.at(-1).right);
+      if (count===2) {
+        const left=await row.locator('.accessory').last().boundingBox();
+        assert.equal(left.y,right.y);
+        assert.ok(left.x+left.width<=clothes[0].left);
+        assert.ok(Math.abs(left.x-bounds.x-(bounds.x+bounds.width-right.x-right.width))<1);
+      }
+    };
+    await checkCorners(2);
+    await page.click('#add-accessories');
+    assert.match(await editor.locator('#edit-hint').textContent(),/already has two/);
+    await page.keyboard.press('Escape');
     await page.click('#edit-look');
     assert.ok(await editor.locator('[data-action=add]').isDisabled());
     await editor.locator('[data-action=change]').click();
@@ -102,9 +151,15 @@ const fs = require('node:fs');
     await pick('Back');
     await editor.locator('[data-action=remove]').click();
     await pick('Scarf');
-    await start('add');
+    await checkCorners(1);
+    await page.click('#add-accessories');
+    assert.equal(await editor.getByText('Hat').count(),0);
     await pick('Shades');
-    assert.deepEqual(await pieces(),['Sweater','Jeans','Hat','Shades','Boots']);
+    await page.click('#apply-accessories');
+    assert.deepEqual(await pieces(),['Sweater','Hat','Shades','Jeans','Boots']);
+    await checkCorners(2);
+    await page.setViewportSize({width:1366,height:850});
+    await checkCorners(2);
     assert.equal(writes.length,1,'Editing should send no additional requests');
     assert.deepEqual(errors,[]);
     console.log('Mobile admin and outfit popup checks passed');

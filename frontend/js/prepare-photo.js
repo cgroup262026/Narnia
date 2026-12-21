@@ -52,11 +52,12 @@ const preparePhoto = (() => {
     }
   }
 
-  async function compress(source,width,height) {
+  async function compress(source,width,height,forAnalysis) {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     try {
-      for (const [edge,quality] of [[1600,.92],[1600,.82],[1200,.8],[960,.75]]) {
+      const sizes = forAnalysis ? [[768,.9]] : [[1600,.92],[1600,.82],[1200,.8],[960,.75]];
+      for (const [edge,quality] of sizes) {
         const scale = Math.min(1,edge/Math.max(width,height));
         canvas.width = Math.max(1,Math.round(width*scale));
         canvas.height = Math.max(1,Math.round(height*scale));
@@ -73,7 +74,7 @@ const preparePhoto = (() => {
     }
   }
 
-  return async file=>{
+  return async (file,forAnalysis=false)=>{
     const type = await format(file);
     const url = URL.createObjectURL(file);
     let source = new Image();
@@ -88,9 +89,9 @@ const preparePhoto = (() => {
       const width = source.naturalWidth || source.width, height = source.naturalHeight || source.height;
       if (!width || !height) throw Error(decodeError);
       if (width*height>maxPixels) throw Error(resolutionError);
-      if (['jpeg','png'].includes(type) && file.type==='image/'+type &&
+      if (!forAnalysis && ['jpeg','png'].includes(type) && file.type==='image/'+type &&
           file.size<=3_000_000 && width*height<=20_000_000) return file;
-      return await compress(source,width,height);
+      return await compress(source,width,height,forAnalysis);
     } finally {
       source.close?.();
       URL.revokeObjectURL(url);

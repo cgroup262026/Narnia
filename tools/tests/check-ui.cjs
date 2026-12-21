@@ -58,7 +58,14 @@ async function check(file,empty) {
     assert.equal(d.querySelectorAll('.palette input[type=radio]').length,14);
     assert.deepEqual([...d.querySelectorAll('[name=season]')].map(el=>el.value),['Summer','Spring','Winter','Fall']);
     assert.deepEqual([...d.querySelectorAll('main button, main a.button')].map(el=>el.textContent.trim() || el.getAttribute('aria-label')),
-      ['Upload photo','Take a picture','Save Item','Close dialog','Approve','Retake picture']);
+      ['Upload photo','Take a picture','Autofill with AI','i','Clear AI suggestions','Save Item','Clear','Close dialog','Approve','Retake picture']);
+    const info=d.querySelector('#ai-info'), help=d.querySelector('#ai-help');
+    assert.ok(help.hidden);
+    info.click();
+    assert.ok(!help.hidden && info.getAttribute('aria-expanded')==='true');
+    info.click();
+    assert.ok(help.hidden && info.getAttribute('aria-expanded')==='false');
+    assert.ok(!d.querySelector('.save-item small'));
     const save=d.querySelector('a.button[href="my-closet.html"]');
     save.click();
     await new Promise(resolve=>setTimeout(resolve,10));
@@ -93,6 +100,9 @@ async function check(file,empty) {
     await save.onclick({preventDefault(){}});
     assert.match(msg(),/approve a photo up to 10 MB/);
     assert.equal(calls.length,3);
+    d.querySelector('#clear-item').click();
+    assert.ok([...d.querySelectorAll('.item-form select, .item-form [name=name], .item-form output')].every(el=>!el.value));
+    assert.equal(d.querySelectorAll('.item-form input:checked').length,0);
   }
   if(file.includes('my-closet')) assert.equal(d.querySelectorAll('.grid .product').length,items.length);
   if(file.includes('statistics')) {

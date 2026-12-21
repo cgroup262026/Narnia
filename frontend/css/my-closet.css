@@ -25,7 +25,10 @@
 #details dl > div { display: flex; justify-content: center; flex-wrap: wrap; column-gap: 10px; }
 #details dt { font-weight: 700; color: var(--forest); }
 #details dd { margin: 0; }
-#look .heart { left: 12px; }
+#look [data-slot=accessories] .choose img { width: 48%; display: inline-block; }
+#look .options button[aria-pressed=true] { background: var(--sage); border-color: var(--forest); }
+#look .options button[aria-pressed=true]::after { content: ' ✓'; }
+#look .options p { width: 100%; }
 .slot { border-top: 1px solid var(--border); padding: 10px 0; }
 .slot > button:not(.choose) { color: var(--walnut); font-size: .9rem; text-decoration: underline; }
 .slot .options { flex-wrap: wrap; }

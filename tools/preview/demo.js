@@ -64,6 +64,7 @@
     const [,prefix,route,id]=url.split('/');
     if(prefix!=='demo') throw Error('Offline preview only');
     if(route==='uploads'){
+      if (body.purpose==='autofill') throw Error('AI is offline in this demo. You can enter the details manually.');
       draft={...body,id:crypto.randomUUID()};
       return respond({id:draft.id,fields:{},url:'/demo/photo'});
     }
@@ -104,7 +105,7 @@
       };
       const bases=[[pick('top'),pick('bottom')],[pick('full')]].filter(parts=>parts.every(Boolean));
       const extras=[...accessoryRoles].map(pick).filter(Boolean);
-      const accessory=extras.find(item=>item.id===body.item) || pick('bag');
+      const accessory=extras.find(item=>item.id===body.item);
       const looks=[];
       for(const base of bases) {
         for(const layer of [null,pick('layer')]) {

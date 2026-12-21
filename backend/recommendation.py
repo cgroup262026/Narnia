@@ -1,6 +1,6 @@
 from app import (ClientError, Problem, endpoint, garment, key, log, require,
                  rows, string, system)
-from styling import possible, validate
+from styling import ACCESSORIES, possible, validate
 
 
 @endpoint
@@ -9,8 +9,9 @@ def handler(user, claims, method, path, body):
         import models
         prefs = {k:string(body[k]) for k in ("occasion","weather","style","item") if body.get(k)}
         items = [garment(r) for r in rows(user, "item#")]
-        roles = {i["id"]: i["role"] for i in items if i["role"]}
         anchor = prefs.get("item")
+        roles = {i["id"]: i["role"] for i in items
+                 if i["role"] and (i["role"] not in ACCESSORIES or i["id"] == anchor)}
         if anchor:
             require(any(i["id"] == anchor for i in items), "Unknown item", 404)
             require(anchor in roles, "Choose an item with a recognizable clothing category.")

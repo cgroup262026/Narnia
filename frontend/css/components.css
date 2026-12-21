@@ -80,8 +80,18 @@ input { accent-color: var(--forest); }
 .caption { display: block; border-top: 1px solid var(--border); padding: 14px 0 2px; margin-top: 14px; font-weight: 600; font-size: .94rem; }
 .outfit { display: flex; flex-direction: column; height: 260px; gap: 5px; }
 .outfit-row { display: flex; flex: 1; min-height: 0; gap: 6px; }
-.outfit-row:is(.footwear,.accessory) { flex: .7; }
+.outfit-row.footwear { flex: .7; }
 .outfit-row img { height: 100%; min-width: 0; flex: 1; object-fit: contain; }
+.outfit-row.with-accessories { position: relative; padding-inline: 19%; }
+.outfit-row img.accessory {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 17%;
+  height: 56%;
+  object-position: center top;
+}
+.outfit-row .accessory + .accessory { right: auto; left: 0; }
 .saved-note { margin-top: 12px; color: var(--ink); overflow-wrap: anywhere; }
 .saved-note summary { cursor: pointer; color: var(--walnut); font: 650 1.2rem var(--display); padding: 6px; }
 dialog { width: min(450px,94vw); max-height: 92dvh; text-align: center; }

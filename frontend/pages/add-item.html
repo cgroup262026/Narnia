@@ -63,10 +63,24 @@
         <button id="upload"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>Upload photo</button>
         <input hidden type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.avif,.heic,.heif">
         <button id="camera" disabled>Take a picture</button>
-        <small>JPG, PNG, HEIC, HEIF, WebP or AVIF · Up to 10 MB</small>
+        <div id="ai-tools" hidden>
+          <div class="ai-actions">
+            <button id="autofill" class="button" aria-describedby="ai-help">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3Q10 12 2 13Q10 13 10 22Q11 13 19 13Q11 12 10 3ZM19 2V8M16 5H22"/></svg>
+              Autofill with AI
+            </button>
+            <button type="button" id="ai-info" aria-label="About Autofill with AI" aria-controls="ai-help" aria-expanded="false">i</button>
+          </div>
+          <p id="ai-help" hidden>Only empty fields will be filled. Review before saving.</p>
+          <p id="ai-result" role="status"></p>
+          <button id="clear-suggestions" hidden>Clear AI suggestions</button>
+        </div>
         <p role="alert"></p>
       </div>
-      <a class="button" href="my-closet.html">Save Item</a>
+      <div class="save-item">
+        <a class="button" href="my-closet.html">Save Item</a>
+        <button class="button" type="button" id="clear-item">Clear</button>
+      </div>
     </div>
     <dialog aria-label="Photo preview">
       <button class="close" aria-label="Close dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>

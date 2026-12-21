@@ -44,15 +44,48 @@ with mock_aws():
         call("one","POST","/uploads",{k:v for k,v in upload.items() if k!=field},400)
         call("one","POST","/uploads",dict(upload, **{field:" "}),400)
     call("one","POST","/uploads",dict(upload,description="unexpected"),400)
-    def start():
-        post = call("one","POST","/uploads",upload)
+    def start(payload=upload):
+        post = call("one","POST","/uploads",payload)
         buf = io.BytesIO()
-        Image.new("RGB",(600,800),"blue").save(buf,"PNG")
+        Image.new("RGB",(600,800),"blue").save(buf,"JPEG" if payload["type"]=="image/jpeg" else "PNG")
         source=post["fields"]["key"]
         tag=app.s3.put_object(Bucket=app.bucket,Key=source,Body=buf.getvalue())["ETag"].strip('"')
         return post["id"],source,tag
     def state(job):
         return call("one","GET","/jobs/"+job)["state"]
+    analysis = dict(type="image/jpeg",purpose="autofill",categories=["Custom Tops"],styles=["Custom Style"])
+    call("one","POST","/uploads",dict(analysis,styles=[]),400)
+    call("one","POST","/uploads",dict(analysis,name="Not allowed"),400)
+    with patch("cloudflare.http.client.HTTPSConnection") as conn, patch("cloudflare.product") as flux:
+        response=conn.return_value.getresponse.return_value
+        response.status=200
+        result=dict(name="Black V Neck T-Shirt",category="Custom Tops",style="Custom Style",color="Black",
+                    season=["Spring","Summer","Invalid","Spring"],description="discard")
+        response.read.return_value=app.json.dumps({"choices":[{"message":{"content":app.json.dumps(result)}}]}).encode()
+        for status in (200,429,200):
+            response.status=status
+            job,source,tag=start(analysis)
+            assert state(job)=="waiting"
+            worker.process(source,tag)
+            worker.process(source,tag)
+            call("two","GET","/jobs/"+job,status=404)
+            data=call("one","GET","/jobs/"+job)
+            if status==200:
+                assert data["state"]=="ready" and data["suggestions"]==dict(
+                    name=result["name"],category="Custom Tops",style="Custom Style",color="Black",season=["Summer","Spring"]),data
+            else:
+                assert data["state"]=="failed" and not data["suggestions"]
+            assert not app.read("one","item#"+job)
+            assert not app.s3.list_objects_v2(Bucket=app.bucket,Prefix=source)["KeyCount"]
+        assert conn.return_value.request.call_count==3
+        method,url,body,headers=conn.return_value.request.call_args.args
+        payload=app.json.loads(body)
+        assert url.endswith("/ai/v1/chat/completions") and payload["model"]==cloudflare.VISION_MODEL
+        uri=payload["messages"][0]["content"][1]["image_url"]["url"]
+        assert Image.open(io.BytesIO(base64.b64decode(uri.split(",")[1]))).size==(576,768)
+        assert "test-only" not in body and not app.read("SYSTEM","usage#photos")
+        flux.assert_not_called()
+    print("Autofill isolation, retries, catalog, cleanup and model request OK")
     job,source,tag=start()
     generated=worker.png(Image.new("RGB",(1024,1024),"red"))
     with patch("models.converse") as chat, patch("cloudflare.product",return_value=generated) as product:
@@ -115,23 +148,29 @@ with mock_aws():
         closet("five","Shoes","Bottoms","Outerwear","Tops","Bags","Sweaters","Shoes","Jumpsuits","Bottoms")
         def suggestion(*ids):
             return dict(ids=list(ids),explanation="Style advice")
-        rec.return_value = [suggestion(4,2),suggestion(1,4,6,2),suggestion(1,4,2,9),
-                            suggestion(1,7,4,2),suggestion(8,1,2),suggestion(8,1),
-                            suggestion(1,2,3,4,5),suggestion(5,4,3,2,1)]
+        rec.return_value = [suggestion(4,2),suggestion(1,4,5,2),suggestion(1,4,2,8),
+                            suggestion(1,6,4,2),suggestion(7,1,2),suggestion(7,1),
+                            suggestion(1,2,3,4),suggestion(4,3,2,1)]
         result = call("five","POST","/recommendations",dict(item="test4"))["looks"]
-        assert len(result)==1 and result[0]["ids"]==["test4","test3","test2","test5","test1"]
+        assert len(result)==1 and result[0]["ids"]==["test4","test3","test2","test1"]
+        assert "bag" not in {item["role"] for item in rec.call_args.args[0]}
         assert rec.call_args.args[1]=={"item":"4"}
         call("five","POST","/looks",dict(result[0],favorite=True))
         call("five","POST","/history",dict(ids=result[0]["ids"],worn=True))
         for path in ("/favorites","/history"):
             assert call("five",path=path)["looks"][0]["explanation"]=="Style advice"
-        rec.return_value = [suggestion(8,1),suggestion(2,1,4)]
+        rec.return_value = [suggestion(7,1),suggestion(2,1,4)]
         assert len(call("five","POST","/recommendations",dict(weather="Cold"))["looks"])==2
         closet("six","Tops","Bottoms","Outerwear","Shoes","Scarves","Hats","Belts","Scarves","Sunglasses")
-        rec.return_value = [suggestion(1,2,4,5,6,7),suggestion(1,2,4,5,8),
-                            suggestion(1,2,3,4,5,6,7),suggestion(4,6,3,2,1,5)]
+        rec.return_value = [suggestion(1,2,4,5),suggestion(4,3,2,1)]
         result = call("six","POST","/recommendations")["looks"]
-        assert len(result)==1 and result[0]["ids"]==["test1","test3","test2","test5","test6","test4"]
+        assert len(result)==1 and result[0]["ids"]==["test1","test3","test2","test4"]
+        assert len(rec.call_args.args[0])==4
+        rec.return_value = [suggestion(4,3,2,1),suggestion(4,3,2,1,5)]
+        result = call("six","POST","/recommendations",dict(item="test8"))["looks"]
+        assert len(result)==1 and result[0]["ids"]==["test1","test3","test2","test8","test4"]
+        assert len(rec.call_args.args[0])==5 and rec.call_args.args[1]["item"]=="5"
+        result[0]["ids"].append("test6")
         call("six","POST","/looks",dict(result[0],favorite=True))
         call("six","POST","/history",dict(result[0],worn=True))
         for invalid in ([1,2,4,5,8],[1,2,4,5,6,7],[1,2,3,4,5,6,9]):

@@ -78,8 +78,8 @@ function render({items,categories,styles}) {
   layer.dataset.slot = 'layer';
   all('span',layer).forEach(span=>span.lastChild.textContent=span.lastChild.textContent.replace('Accessories','Outerwear'));
   $('[data-slot=bottoms]',look).before(layer);
-  const second = accessory.cloneNode(true);
-  accessory.after(second);
+  const accessories = new Map();
+  $('span[hidden]',accessory).lastChild.textContent = ' Edit Accessories';
   for (const slot of all('.slot')) {
     const choose = $('.choose',slot), options = $('.options',slot);
     options.replaceChildren();
@@ -88,6 +88,36 @@ function render({items,categories,styles}) {
       choose.setAttribute('aria-expanded',String(open));
     }
     choose.onclick = () => toggle(options.hidden);
+    if (slot===accessory) {
+      const available = items.filter(item=>accessoryRoles.has(clothingRole(item)));
+      const hint = document.createElement('p');
+      hint.textContent = available.length ? 'Choose up to two different types. Tap a selected item to remove it.' : 'No accessories available.';
+      options.append(hint);
+      function refresh() {
+        all('img',choose).forEach(img=>img.remove());
+        choose.prepend(...Array.from(accessories.values(),photo));
+        all('span',choose).forEach((s,i)=>s.hidden=i===0 ? accessories.size>0 : !accessories.size);
+        all('button',options).forEach((button,i)=>{
+          const item = available[i], role = clothingRole(item);
+          button.setAttribute('aria-pressed',String(accessories.get(role)===item));
+          button.disabled = accessories.size===2 && !accessories.has(role);
+        });
+      }
+      for (const item of available) {
+        const role = clothingRole(item);
+        const button = document.createElement('button');
+        button.append(photo(item),item.name);
+        button.onclick = ()=>{
+          if (accessories.get(role)===item) accessories.delete(role);
+          else accessories.set(role,item);
+          refresh();
+        };
+        options.append(button);
+        if (item.id===selected) accessories.set(role,item);
+      }
+      refresh();
+      continue;
+    }
     const clear = document.createElement('button');
     clear.textContent = 'Remove from look';
     clear.hidden = true;
@@ -102,16 +132,12 @@ function render({items,categories,styles}) {
     slot.append(clear);
     for (const item of items) {
       const role = clothingRole(item);
-      const type = accessoryRoles.has(role) ? 'accessories' :
-        ({bottom:'bottoms',shoes:'shoes',layer:'layer'})[role] || 'tops';
+      if (accessoryRoles.has(role)) continue;
+      const type = ({bottom:'bottoms',shoes:'shoes',layer:'layer'})[role] || 'tops';
       if (type!==slot.dataset.slot) continue;
       const button = document.createElement('button');
       button.append(photo(item),item.name);
       button.onclick = () => {
-        if (type==='accessories' && all('.choose',look).some(b=>b!==choose && b.dataset.role===role)) {
-          message('Choose two different types of accessories.', 'Already in this look');
-          return;
-        }
         $('img',choose)?.remove();
         choose.prepend(photo(item));
         choose.dataset.id = item.id;
@@ -121,12 +147,13 @@ function render({items,categories,styles}) {
         toggle(false);
       };
       options.append(button);
-      if (item.id===selected && slot!==second) button.click();
+      if (item.id===selected) button.click();
     }
     if (!options.childElementCount) options.textContent = 'No items available.';
   }
-  action($('#look button[disabled]'),async()=>{
+  action($('#look > .button'),async()=>{
     const ids = all('.choose[data-id]').map(b=>b.dataset.id);
+    ids.push(...Array.from(accessories.values(),item=>item.id));
     await api('/looks','POST',{ids,favorite:true,occasion:'Casual'});
     location.assign('favorites.html');
   });

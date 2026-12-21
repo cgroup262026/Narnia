@@ -188,13 +188,23 @@ function outfit(card,look,items) {
     if (role==='layer' || accessoryRoles.has(role)) rows[row].push(item);
     else rows[row].unshift(item);
   }
+  const accessories = rows[2];
+  const firstRow = rows.findIndex((pieces,index)=>index!==2 && pieces.length);
   $('.outfit',card).replaceChildren(...rows.flatMap((pieces,index)=>{
+    if (index===2 && firstRow!==-1) return [];
     if (!pieces.length) return [];
     const row = document.createElement('div');
     row.className = 'outfit-row';
     if (index===3) row.classList.add('footwear');
-    if (index===2) row.classList.add('accessory');
     row.append(...pieces.map(photo));
+    if (index===firstRow && accessories.length) {
+      row.classList.add('with-accessories');
+      for (const item of accessories) {
+        const image = photo(item);
+        image.classList.add('accessory');
+        row.append(image);
+      }
+    }
     return [row];
   }));
   const caption = $('.caption',card);

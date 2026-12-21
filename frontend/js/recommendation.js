@@ -1,5 +1,5 @@
 function render({items,looks}) {
-  const [generate,again,edit] = all('button[disabled]');
+  const [generate,again,edit,accessories] = all('button[disabled]');
   const card = $('.example'), pager = $('.pager');
   const explanation = $('#explanation');
   let choices = [], current = 0;
@@ -20,7 +20,7 @@ function render({items,looks}) {
     outfit(card,look,items);
     explanation.textContent = look.explanation || 'You styled this look yourself. The original note applied to the previous combination.';
     $('span',pager).textContent = 'Look '+(current+1)+' of '+choices.length;
-    card.hidden = pager.hidden = again.disabled = edit.disabled = false;
+    card.hidden = pager.hidden = again.disabled = edit.disabled = accessories.disabled = false;
   }
   pager.firstElementChild.onclick = ()=>show(current-1);
   pager.lastElementChild.onclick = ()=>show(current+1);
@@ -29,7 +29,7 @@ function render({items,looks}) {
     const weather = $('[name=weather]:checked')?.value;
     const styleChoice = $('[name=style]:checked');
     const style = styleChoice.value==='surprise' ? undefined : styleChoice.parentElement.textContent.trim();
-    generate.disabled = again.disabled = edit.disabled = true;
+    generate.disabled = again.disabled = edit.disabled = accessories.disabled = true;
     $('#loading').hidden = false;
     pager.hidden = card.hidden = true;
     explanation.textContent = 'Your stylist is putting the finishing touches on your look…';
@@ -51,7 +51,7 @@ function render({items,looks}) {
   }
   action(generate,request);
   action(again,request);
-  action(edit,()=>{
+  function openEditor(addingAccessories) {
     const look = choices[current];
     const worn = look.ids.map(id=>items.find(item=>item.id===id));
     const roles = new Set(worn.map(clothingRole));
@@ -59,17 +59,15 @@ function render({items,looks}) {
     const unused = items.filter(i=>!look.ids.includes(i.id) && clothingRole(i));
     const alternatives = item=>unused.filter(i=>clothingRole(i)===clothingRole(item));
     const editable = worn.filter(i=>i.id!==selected);
-    const add = unused.filter(item=>{
-      const role = clothingRole(item);
-      return worn.length<6 && !roles.has(role) &&
-        (role==='layer' || (accessoryRoles.has(role) && extras.length<2));
-    });
+    const add = unused.filter(item=>clothingRole(item)==='layer' && !roles.has('layer'));
     const change = editable.filter(item=>alternatives(item).length);
     const remove = editable.filter(item=>clothingRole(item)==='layer' || extras.includes(item));
 
     const editor = $('#look-editor');
     const title = $('#edit-title'), hint = $('#edit-hint');
     const menu = $('.edit-menu',editor), options = $('.edit-options',editor), back = $('#edit-back');
+    const confirm = $('#apply-accessories');
+    confirm.hidden = true;
     function apply(ids) {
       const saved = looks.find(r=>r.occasion===look.occasion && r.ids.length===ids.length && r.ids.every(id=>ids.includes(id)));
       choices[current] = {...saved,ids,occasion:look.occasion};
@@ -110,10 +108,10 @@ function render({items,looks}) {
       options.replaceChildren();
       back.hidden = true;
       menu.hidden = hint.hidden = false;
-      hint.textContent = 'One jacket or coat and up to two different accessories.' +
+      hint.textContent = 'Add a jacket or coat, change an item, or remove an extra.' +
         (selected ? ' Your selected item stays in the look.' : '');
       for (const [key,list,handler] of [
-        ['add',add,()=>choose('Add an Item',add,item=>apply([...look.ids,item.id]))],
+        ['add',add,()=>choose('Add Outerwear',add,item=>apply([...look.ids,item.id]))],
         ['change',change,changeItem],
         ['remove',remove,()=>{
           choose('Remove an Item',remove,item=>apply(look.ids.filter(id=>id!==item.id)));
@@ -128,8 +126,48 @@ function render({items,looks}) {
         hint.textContent = 'No matching changes are available in your closet.';
       if (editor.open) title.focus();
     }
-    actions();
+    if (addingAccessories) {
+      const available = unused.filter(i=>accessoryRoles.has(clothingRole(i)) && !roles.has(clothingRole(i)));
+      const limit = 2-extras.length;
+      const picks = new Map();
+      choose('Add Accessories',limit>0 ? available : [],item=>{
+        const role = clothingRole(item);
+        if (picks.get(role)===item.id) picks.delete(role);
+        else picks.set(role,item.id);
+        update();
+      });
+      back.hidden = true;
+      function update() {
+        const count = extras.length+picks.size;
+        hint.textContent = count+' of 2 accessories selected. Choose one per type.';
+        for (const [i,button] of [...options.children].entries()) {
+          const item = available[i], role = clothingRole(item);
+          button.setAttribute('aria-pressed',String(picks.get(role)===item.id));
+          button.disabled = count>=2 && !picks.has(role);
+        }
+        confirm.disabled = !picks.size;
+      }
+      if (limit<=0) hint.textContent = 'This look already has two accessories. Use Edit Look to replace or remove one.';
+      else if (!available.length) hint.textContent = extras.length ?
+        'No other accessory types are available in your wardrobe.' : 'Add accessories to your wardrobe to see them here.';
+      else {
+        confirm.hidden = false;
+        confirm.onclick = ()=>apply([...look.ids,...picks.values()]);
+        update();
+      }
+    } else actions();
     editor.showModal();
-  });
-  again.disabled = edit.disabled = true;
+    editor.scrollTop = 0;
+  }
+  action(edit,()=>openEditor(false));
+  action(accessories,()=>openEditor(true));
+  again.disabled = edit.disabled = accessories.disabled = true;
+  // Only a deliberate Statistics → Us click should spend a recommendation.
+  const styleOnce = sessionStorage.getItem('styleOnce');
+  sessionStorage.removeItem('styleOnce');
+  if (selected && selected===styleOnce && items.some(item=>item.id===selected)) {
+    generate.click();
+    if (matchMedia('(max-width: 640px)').matches)
+      requestAnimationFrame(()=>$('.preview').scrollIntoView({block:'center'}));
+  }
 }

@@ -21,11 +21,15 @@ fieldset > label { padding: 5px 0; font-weight: 400; }
 .pager button { width: 44px; height: 44px; border-radius: 50%; background: var(--sage); display: grid; place-items: center; }
 section:last-child { text-align: center; }
 .button { width: 100%; margin-bottom: 10px; }
-#edit-look, #look-editor button:not(.close) {
+#regenerate-look, #edit-look, #add-accessories, #look-editor button:not(.close) {
   font: 650 1.3rem/1.2 var(--display);
   letter-spacing: .015em;
 }
-#edit-look svg { color: var(--walnut); width: 18px; }
+#regenerate-look svg, #edit-look svg, #add-accessories svg { color: var(--walnut); width: 18px; }
+#look-editor { position: fixed; inset: 0; margin: auto; overscroll-behavior: contain; }
+#look-editor .edit-option[aria-pressed=true] { background: var(--ivory); border-color: var(--gold); }
+#look-editor .edit-option[aria-pressed=true]::after { content: "✓"; margin-left: auto; color: var(--forest); }
+#apply-accessories { margin: 16px 0 0; }
 #look-editor h2 { font-size: 1.8rem; outline: none; }
 #look-editor .edit-menu span { color: var(--walnut); width: 1em; }
 #edit-hint { font-size: .93rem; }

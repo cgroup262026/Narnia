@@ -41,7 +41,9 @@ class Gateway(BaseHTTPRequestHandler):
             assert fields == posts.pop(key)
             assert 0 < len(photo) <= 3000000
             tag = app.s3.put_object(Bucket=app.bucket, Key=key, Body=photo)["ETag"].strip('"')
-            worker.handler({"Records":[{"s3":{"object":{"key":key,"eTag":tag}}}]}, ctx)
+            with patch("cloudflare.credentials",return_value=("local","mock")), patch("cloudflare.suggest",return_value={
+                "name":"Blue Tee","category":"Tops","style":"Sporty","color":"Black","season":["Summer","Fall"]}):
+                worker.handler({"Records":[{"s3":{"object":{"key":key,"eTag":tag}}}]}, ctx)
             self.send_response(204)
             self.end_headers()
             return

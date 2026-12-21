@@ -23,7 +23,45 @@
 #upload svg { background: var(--sage); border-radius: 50%; width: 58px; height: 58px; padding: 15px; }
 .photo button:disabled { color: var(--muted); }
 .photo [role=alert]:empty { display: none; }
-.photo small { text-align: center; color: var(--muted); }
+#ai-tools { width: 100%; text-align: center; }
+#autofill {
+  font: 650 1.25rem/1.2 var(--display);
+  color: var(--ivory);
+  background: radial-gradient(ellipse at top, #36593f, #142d22);
+  border: 1px solid var(--gold);
+}
+#autofill svg { color: #ffdfa2; width: 21px; height: 21px; }
+#autofill:enabled:hover { background: #30543a; }
+#autofill:disabled { opacity: .7; }
+.ai-actions { display: flex; align-items: center; justify-content: center; gap: 10px; }
+#ai-info {
+  flex: 0 0 34px;
+  height: 34px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--forest);
+  font: italic 700 1.35rem/1 var(--display);
+}
+#ai-info:is(:hover,[aria-expanded=true]) { color: var(--ivory); background: var(--forest); }
+#ai-help {
+  margin: 10px auto 0;
+  padding: 9px 12px;
+  background: var(--paper);
+  border-block: 1px solid var(--gold);
+}
+#ai-result { margin: 6px 0 0; color: var(--forest); font-weight: 600; }
+#ai-result:empty { display: none; }
+#clear-suggestions { padding: 8px; color: var(--forest); text-decoration: underline; text-underline-offset: 3px; }
+.item-form .button[aria-disabled=true] { cursor: wait; opacity: .65; }
+.save-item { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: min(100%, 352px); justify-self: center; }
+.save-item .button { min-width: 0; width: 100%; padding-inline: 8px; }
+#ai-help {
+  text-align: center;
+  color: var(--forest);
+  font: 600 clamp(1rem, 1.25vw, 1.125rem)/1.35 var(--display);
+  text-wrap: balance;
+}
 .photo [role=alert] { margin: 0; color: var(--forest); font: 650 1.25rem var(--display); }
 .photo [role=alert]:not(:empty)::before { content: '✦ '; color: var(--gold); }
 dialog[aria-label="Photo preview"] { position: fixed; inset: 0; margin: auto; }

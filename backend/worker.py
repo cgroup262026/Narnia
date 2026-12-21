@@ -76,6 +76,31 @@ def prepare_photo(original, category, job):
     return png(original), "original"
 
 
+def autofill(row, etag, job_key):
+    try:
+        require(time.time()-int(row["started"]) < 360 and not read("SYSTEM","blocked#"+job_key["pk"]), "Upload expired")
+        image = normalize(row, etag)
+        image.thumbnail((768,768), Image.Resampling.LANCZOS)
+        buf = io.BytesIO()
+        image.save(buf, "JPEG", quality=85)
+        account, token = cloudflare.credentials(os.environ["CLOUDFLARE_SECRET_ARN"])
+        fields = cloudflare.suggest(buf.getvalue(), row["choices"], account, token)
+        system.update_item(Key=job_key, UpdateExpression="SET #s=:ready, suggestions=:fields REMOVE choices",
+                           ExpressionAttributeNames={"#s":"state"},
+                           ExpressionAttributeValues={":ready":"ready",":fields":fields})
+    except Exception as error:
+        log.warning("autofill failed: %s", str(error) if isinstance(error, cloudflare.ProviderError) else type(error).__name__)
+        system.update_item(Key=job_key, UpdateExpression="SET #s=:failed, #m=:message REMOVE choices",
+                           ExpressionAttributeNames={"#s":"state","#m":"message"},
+                           ExpressionAttributeValues={":failed":"failed",
+                               ":message":"Autofill is unavailable. Try again or enter the details yourself."})
+    finally:
+        try:
+            s3.delete_object(Bucket=bucket, Key=row["source"])
+        except ClientError:
+            log.warning("autofill cleanup deferred to bucket lifecycle")
+
+
 def process(source, etag):
     prefix, user, job = source.split("/")
     job_key = key(user, "job#" + job)
@@ -89,6 +114,8 @@ def process(source, etag):
             log.info("job=%s status=duplicate",job)
             return
         raise
+    if row.get("purpose") == "autofill":
+        return autofill(row, etag, job_key)
     state, message = "failed", "Photo processing failed. Try another clear photo or contact support."
     try:
         require(time.time()-int(row["started"]) < 360 and not read("SYSTEM","blocked#"+user), "Upload expired")
