@@ -70,8 +70,14 @@ async function signIn(Username, PASSWORD) {
   if (sessionStorage.pendingConfirmationEmail===Username) sessionStorage.removeItem('pendingConfirmationEmail');
   location.assign(page==='index'?'pages/home.html':'home.html');
 }
+function invalidField(field) {
+  if (field.checkValidity()) return false;
+  const label = field.closest('label')?.firstChild.textContent.trim() || field.name || 'Field';
+  message(field.validationMessage, 'Check your '+label.toLowerCase(), field);
+  return true;
+}
 action($('.button'), async () => {
-  if (fields.some(field=>!field.reportValidity())) return;
+  if (fields.some(invalidField)) return;
   const values = fields.map(f=>f.value);
   const [first,last,gender,birthdate,email,password,repeat] = values;
   if (page==='index') return signIn(first,last);
@@ -119,23 +125,24 @@ if (page==='verify-email') {
   email.oninput = () => {
     sessionStorage.pendingConfirmationEmail = email.value.trim();
   };
+  $('form').noValidate = true;
   $('form').onsubmit = $('.button').onclick;
   action($('#resend-code'),async()=>{
-    if (!email.reportValidity()) return;
+    if (invalidField(email)) return;
     const Username = email.value.trim();
     sessionStorage.pendingConfirmationEmail = Username;
     await resendConfirmation(Username);
-    message('A new code has been sent. Enter the latest code from your email.');
+    message('A new code has been sent. Enter the latest code from your email.', 'Check your email');
   });
 }
 if (page==='index') {
   $('[type=email]').value = sessionStorage.verifiedEmail || sessionStorage.pendingConfirmationEmail || '';
   if (sessionStorage.verifiedEmail) {
-    message('Email verified. Log in with the password you chose when you registered.');
+    message('Email verified. Log in with the password you chose when you registered.', 'You’re ready to log in');
     sessionStorage.removeItem('verifiedEmail');
   }
 }
 if (page==='reset-password') action($('#resend-code'),async()=>{
   await cognito('ForgotPassword',{Username:sessionStorage.resetEmail});
-  message('Code sent.');
+  message('Use the new code to reset your password.', 'Code sent');
 });

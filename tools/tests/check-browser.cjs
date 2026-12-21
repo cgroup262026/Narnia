@@ -8,6 +8,7 @@ const [site,api]=process.argv.slice(2);
     const p=await browser.newPage({viewport:{width:1366,height:820}});
     p.setDefaultTimeout(9000);
     const errors=[];
+    p.on('dialog',d=>{errors.push('Unexpected native dialog: '+d.type());return d.dismiss()});
     p.on('pageerror',e=>errors.push(e.message));
     p.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,160))});
     await p.route('**/*',route=>{
@@ -24,6 +25,11 @@ const [site,api]=process.argv.slice(2);
       await p.waitForFunction(()=>!document.querySelector('[role=status],[role=alert]')?.textContent.includes('Loading'));
     };
     await p.goto(site);
+    await p.click('.button');
+    await p.waitForSelector('.narnia-popup[open]');
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('.narnia-popup',{state:'detached'});
+    assert.ok(await p.locator('[type=email]').evaluate(el=>document.activeElement===el));
     await p.fill('[type=email]','demo@example.com');
     await p.fill('[type=password]','TestOnly123!');
     await p.click('.button');
@@ -49,6 +55,7 @@ const [site,api]=process.argv.slice(2);
       await p.click('#approve');
       await p.click('a.button[href="my-closet.html"]');
       await p.waitForURL('**/my-closet.html',{timeout:14000});
+      await p.click('.narnia-popup .button');
       await p.waitForFunction(()=>document.querySelector('.grid .product img')?.naturalWidth>0);
     }
     assert.equal(await p.locator('.grid .product').count(),2);

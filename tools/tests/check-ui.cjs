@@ -7,6 +7,7 @@ async function check(file,empty) {
     runScripts:'outside-only',url:'https://example.org/'+file
   });
   const w = dom.window;
+  w.HTMLDialogElement.prototype.showModal ??= function(){ this.open=true; };
   const d = w.document;
   w.matchMedia = ()=>({addEventListener(){}});
   w.sessionStorage.idToken='dummy';
@@ -32,7 +33,8 @@ async function check(file,empty) {
     if(path!=='/config.js') vm.runInContext(fs.readFileSync('frontend'+path,'utf8'),dom.getInternalVMContext(),{filename:path});
   }
   await new Promise(resolve=>setTimeout(resolve,25));
-  const msg=()=>d.querySelector('[role=status], .photo [role=alert]')?.textContent || '';
+  const msg=()=>d.querySelector('dialog.narnia-popup[open]:last-child p')?.textContent ||
+    d.querySelector('[role=status], .photo [role=alert]')?.textContent || '';
   if(file.includes('my-closet') && !empty) {
     assert.match(msg(),/original photo/);
     assert.equal(w.sessionStorage.getItem('originalSaved'),null);

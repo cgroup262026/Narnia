@@ -1,5 +1,4 @@
 .choices { justify-content: center; }
-.stylist-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 22px; }
 .chip { flex: 1 1 auto; }
 section .card { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; padding: 15px; }
 section .button { padding-inline: 10px; }

@@ -3,7 +3,6 @@ const fileInput = document.querySelector('[type=file]');
 const dialog = document.querySelector('dialog');
 const preview = dialog.querySelector('img');
 const accepted = document.querySelector('#accepted');
-const warning = document.querySelector('[role=alert]');
 
 document.querySelector('#upload').addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', () => {
@@ -11,14 +10,13 @@ fileInput.addEventListener('change', () => {
   if (!file) return;
   candidate = file;
   fileInput.value = '';
-  warning.textContent = '';
   preview.src = URL.createObjectURL(file);
 });
 
 preview.addEventListener('load', () => dialog.showModal());
 preview.addEventListener('error', () => {
   URL.revokeObjectURL(preview.src);
-  warning.textContent = 'Choose a readable image file.';
+  message('Choose a readable image file.', 'Couldn’t open this photo');
 });
 
 document.querySelector('#approve').addEventListener('click', () => {
@@ -59,13 +57,13 @@ function render(catalog) {
       if (!result.ok) throw Error('Upload failed. Check the photo and try again.');
       pending = post.id;
     }
-    message('Processing photo…');
+    progress('Processing photo…');
     for (let count=0; count<125; count++) {
       await new Promise(resolve=>setTimeout(resolve,5000));
       const job = await api('/jobs/'+pending);
       if (job.state==='ready') {
         if (job.imageMode==='original') sessionStorage.setItem('originalSaved', 'yes');
-        message(job.message || 'Item saved');
+        else sessionStorage.setItem('itemSaved', job.message || 'Your item is now in your closet.');
         location.assign('my-closet.html');
         return;
       }
@@ -83,6 +81,6 @@ function render(catalog) {
         throw Error(job.message);
       }
     }
-    message('Still processing. Select Save Item to check again.');
+    message('Select Save Item to check again.', 'Still processing your photo');
   });
 }

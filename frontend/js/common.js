@@ -5,11 +5,83 @@ const cfg = window.NARNIA;
 const inlineNotice = $('.item-form .photo [role=alert], .auth .auth-notice');
 const notice = inlineNotice || document.createElement('p');
 if (!inlineNotice) notice.setAttribute('role', 'status');
-function message(text, kind='status') {
-  if (!inlineNotice) ($('dialog[open]') || $('main')).prepend(notice);
+function progress(text) {
+  if (text && !inlineNotice) $('main').prepend(notice);
   notice.textContent = text;
-  notice.dataset.kind = kind;
   if (!inlineNotice || notice.classList.contains('auth-notice')) notice.hidden = !text;
+}
+
+// Each dialog owns its controls so closing a nested message preserves the editor.
+function popup({title, text='', accept='OK', cancel=false, input, options, danger=false, focusAfter}) {
+  const box = document.createElement('dialog');
+  box.className = 'narnia-popup';
+  box.setAttribute('aria-label', title);
+  box.innerHTML = `
+    <button type="button" class="close" aria-label="Close dialog">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button>
+    <h2></h2><p></p>
+    <form novalidate>
+      <div class="popup-actions"><button type="submit" class="button"></button></div>
+    </form>`;
+  $('h2',box).textContent = title;
+  const description = $('p',box);
+  description.textContent = text;
+  description.hidden = !text;
+  if (text) {
+    description.id = 'popup-description-' + all('.narnia-popup').length;
+    box.setAttribute('aria-describedby', description.id);
+    description.classList.toggle('multiline',text.includes('\n'));
+  }
+  const form = $('form',box), buttons = $('.popup-actions',box);
+  const submit = $('.button',buttons);
+  submit.textContent = accept;
+  let field;
+  if (input !== undefined || options) {
+    field = document.createElement(options ? 'select' : 'input');
+    field.setAttribute('aria-label',title);
+    if (options) {
+      for (const {id,name,color} of options) field.add(new Option([name,color].filter(Boolean).join(' · '),id));
+    } else {
+      field.value = input;
+      field.placeholder = 'Enter name';
+      field.oninput = () => { submit.disabled = !field.value.trim(); };
+      field.oninput();
+    }
+    form.prepend(field);
+  }
+  let initial = field || submit;
+  const dismiss = () => box.close();
+  $('.close',box).onclick = dismiss;
+  if (cancel) {
+    const back = Object.assign(document.createElement('button'),{
+      type:'button',className:'button secondary',textContent:'Cancel',onclick:dismiss
+    });
+    buttons.append(back);
+    if (danger) initial = back;
+  }
+  initial.autofocus = true;
+  return new Promise(resolve=>{
+    let result = null;
+    form.onsubmit = event=>{
+      event.preventDefault();
+      if (submit.disabled) return;
+      result = field ? field.value.trim() : true;
+      box.close();
+    };
+    box.onclose = ()=>{
+      box.remove();
+      focusAfter?.focus();
+      resolve(result);
+    };
+    document.body.append(box);
+    box.showModal();
+    if (field && !options) field.select();
+  });
+}
+function message(text, title='Something went wrong', focusAfter) {
+  progress('');
+  return popup({title,text,focusAfter});
 }
 function action(button, fn) {
   button.removeAttribute('disabled');
@@ -17,12 +89,11 @@ function action(button, fn) {
     e.preventDefault();
     if (button.busy) return;
     button.busy = true;
-    message('Please wait…');
+    button.setAttribute('aria-busy','true');
     try {
       await fn();
-      if (notice.textContent === 'Please wait…') message('');
-    } catch (e) { message(e.message, 'error'); }
-    finally { button.busy = false; }
+    } catch (e) { message(e.message); }
+    finally { button.busy = false; button.removeAttribute('aria-busy'); }
   };
 }
 async function cognito(operation, data) {
@@ -62,7 +133,7 @@ all('.close').forEach(b => b.onclick = () => b.closest('dialog').close());
 if (!document.body.classList.contains('auth')) {
   if (!sessionStorage.idToken) logout();
   all('a[href="../index.html"]').forEach(b => action(b,logout));
-  message('Loading…');
+  progress('Loading…');
   const main = $('main');
   main.hidden = false;
   if (inlineNotice) $('.item-form').inert = true;
@@ -77,12 +148,15 @@ if (!document.body.classList.contains('auth')) {
         const owned = new Set(data.items.map(item=>item.id));
         data.looks = data.looks.filter(look=>look.ids.every(id=>owned.has(id)));
       }
-      message('');
+      progress('');
       if ($('.profile')) $('.profile').firstChild.textContent = data.name || 'User';
       await render(data);
       if (inlineNotice) $('.item-form').inert = false;
       all(':scope > *',main).forEach(x=>x.style.visibility='');
-    } catch (e) { message(e.message); }
+    } catch (e) {
+      progress('');
+      if (await popup({title:'Couldn’t load this page',text:e.message,accept:'Try again'})) location.reload();
+    }
   });
 }
 const selected = new URLSearchParams(location.search).get('item');

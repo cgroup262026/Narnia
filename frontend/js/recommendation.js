@@ -44,17 +44,15 @@ function render({items,looks}) {
   }
   action(generate,request);
   action(again,request);
-  action(replace,()=>{
+  action(replace,async()=>{
     const look = choices[current];
-    function pick(list,title) {
-      const answer = prompt(title+'\n'+list.map((i,n)=>(n+1)+'. '+i.name).join('\n'));
-      if (!list[Number(answer)-1]) throw Error('Choose a listed number.');
-      return list[Number(answer)-1].id;
-    }
     const available = items.filter(i=>!look.ids.includes(i.id));
     if (!available.length) throw Error('No other items available.');
-    const from = pick(items.filter(i=>look.ids.includes(i.id)),'Replace which item?');
-    const to = pick(available,'Choose replacement');
+    const from = await popup({title:'Which item would you like to replace?',
+      options:items.filter(i=>look.ids.includes(i.id)),accept:'Next',cancel:true});
+    if (!from) return;
+    const to = await popup({title:'Choose a replacement',options:available,accept:'Replace',cancel:true});
+    if (!to) return;
     choices[current] = {ids:look.ids.map(id=>id===from?to:id),occasion:look.occasion,explanation:'Your customized look.'};
     show(current);
   });

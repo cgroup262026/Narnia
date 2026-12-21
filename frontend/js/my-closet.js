@@ -1,12 +1,16 @@
 function render({items,categories,styles}) {
   if (sessionStorage.getItem('originalSaved')) {
     sessionStorage.removeItem('originalSaved');
-    message('Item saved with your original photo. Product image generation was unavailable.');
+    message('Item saved with your original photo. Product image generation was unavailable.', 'Item saved');
+  } else if (sessionStorage.getItem('itemSaved')) {
+    message(sessionStorage.getItem('itemSaved'), 'Item saved');
+    sessionStorage.removeItem('itemSaved');
   }
   const details = $('#details'), editor = $('#item-editor'), deletion = $('#delete-item');
   const grid = $('.grid'), template = $('.product'), look = $('#look');
   const fields = ['name','category','color','style','season'];
   const inputs = itemFields(editor, {categories,styles});
+  editor.noValidate = true;
   let active;
   grid.replaceChildren();
   $('#empty-closet').hidden = !!items.length;

@@ -9,13 +9,16 @@ function render({users,logins,categories,styles}) {
     const field = i?'styles':'categories', values = i?styles:categories;
     const template = $('.row',section), add = $('.add',section);
     all('.row',section).forEach(el=>el.remove());
-    function change(index,remove=false) {
+    async function change(index,remove=false) {
       const next = [...values];
+      const kind = i ? 'style' : 'category';
       if (remove) {
-        if (!confirm('Delete '+values[index]+' from future choices?')) return;
+        if (!await popup({title:'Delete '+kind+'?',text:'Remove '+values[index]+' from future choices?',
+          accept:'Delete',cancel:true,danger:true})) return;
         next.splice(index,1);
       } else {
-        const value = prompt('Enter name',values[index] || '')?.trim();
+        const value = await popup({title:(index===values.length?'Add ':'Edit ')+kind,
+          input:values[index] || '',accept:'Save',cancel:true});
         if (!value) return;
         next[index] = value;
       }
@@ -40,8 +43,9 @@ function render({users,logins,categories,styles}) {
     const [block,del] = all('button',row);
     block.textContent = user.blocked?'Unblock':'Block';
     action(block,()=>save({id:user.id,action:block.textContent.toLowerCase()}));
-    action(del,()=>{
-      if (confirm('Permanently delete '+user.name+' and their wardrobe?')) return save({id:user.id,action:'delete'});
+    action(del,async()=>{
+      if (await popup({title:'Delete account?',text:'Permanently delete '+user.name+' and their wardrobe? This cannot be undone.',
+        accept:'Delete',cancel:true,danger:true})) return save({id:user.id,action:'delete'});
     });
     return row;
   });

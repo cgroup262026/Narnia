@@ -22,6 +22,11 @@ function open(t,file,{storage={},respond=success}={}) {
     url:'https://example.org/'+file,runScripts:'outside-only',virtualConsole
   });
   const w = dom.window;
+  w.HTMLDialogElement.prototype.showModal ??= function(){ this.open=true; };
+  w.HTMLDialogElement.prototype.close ??= function(){
+    this.open=false;
+    this.dispatchEvent(new w.Event('close'));
+  };
   const d = w.document;
   const calls = [];
   w.NARNIA = {region:'test',clientId:'test-client'};
@@ -46,7 +51,7 @@ function open(t,file,{storage={},respond=success}={}) {
   return {
     w,d,calls,
     click:selector=>d.querySelector(selector).onclick({preventDefault(){}}),
-    message:()=>d.querySelector('[role=status]')?.textContent || '',
+    message:()=>d.querySelector('dialog.narnia-popup[open] p')?.textContent || '',
     storage:()=>Object.fromEntries(Object.entries(w.sessionStorage))
   };
 }
@@ -154,6 +159,8 @@ test('resending needs only a valid email and never requires a code',async t=>{
   const form = open(t,'pages/verify-email.html');
   await form.click('#resend-code');
   assert.deepEqual(form.calls,[]);
+  form.d.querySelector('.narnia-popup .close').click();
+  assert.equal(form.d.querySelector('.narnia-popup'),null);
   const field = form.d.querySelector('[name=email]');
   field.value=email;
   field.dispatchEvent(new form.w.Event('input'));
@@ -211,8 +218,8 @@ for (const [value,missing] of [
     assert.deepEqual(form.calls,[]);
     assert.deepEqual(form.storage(),{});
     for (const pattern of missing) assert.match(form.message(),pattern);
-    assert.equal(form.d.querySelector('#registration-message').hidden,false);
-    assert.equal(form.d.querySelector('#registration-message').dataset.kind,'error');
+    assert.ok(form.d.querySelector('dialog.narnia-popup[open]'));
+    assert.equal(form.d.querySelector('#registration-message').hidden,true);
   });
 }
 
