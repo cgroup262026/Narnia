@@ -18,6 +18,7 @@ const fs = require('node:fs');
     const data = {
       '/api/admin':{users:[{id:'1',name:'Alex'}],logins:1,categories:['Tops'],styles:['Formal']},
       '/api/wardrobe':{items}, '/api/looks':{looks:[]},
+      '/api/catalog':{categories:['Tops'],styles:['Casual']},
       '/api/recommendations':{looks:[{ids:['Shirt','Jeans','Boots'],explanation:'Test look'}]}
     };
     await page.route('**/*',route=>{
@@ -44,6 +45,24 @@ const fs = require('node:fs');
     await page.keyboard.press('Escape');
     await page.waitForSelector('.narnia-popup',{state:'detached'});
     assert.deepEqual(writes,[]);
+
+    await page.goto('https://local.test/pages/my-closet.html');
+    const lastItem = page.locator('.grid .details').last();
+    await lastItem.waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await lastItem.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    const offset = await page.evaluate(()=>scrollY);
+    assert.ok(offset>0);
+    await lastItem.click();
+    const details = page.locator('#details[open]');
+    assert.equal(await details.locator('#name').textContent(),'Shades');
+    assert.equal(await page.evaluate(()=>scrollY),offset);
+    assert.ok(await details.evaluate(el=>{
+      const rect = el.getBoundingClientRect();
+      return rect.top>=0 && rect.bottom<=innerHeight;
+    }), 'Item details should open inside the mobile viewport');
+    await details.locator('.close').click();
+    assert.equal(await page.evaluate(()=>scrollY),offset);
 
     await page.goto('https://local.test/pages/recommendation.html');
     for (const key of ['occasion','weather']) await page.locator('label:has([name='+key+'])').first().click();

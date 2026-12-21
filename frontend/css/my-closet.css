@@ -9,6 +9,13 @@
   margin: 26px auto;
 }
 [aria-label="Category"] .chip { padding-inline: 6px; overflow-wrap: anywhere; }
+#details {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
 #details dl {
   display: grid;
   gap: 10px;

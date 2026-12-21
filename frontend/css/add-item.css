@@ -23,6 +23,10 @@
 #upload svg { background: var(--sage); border-radius: 50%; width: 58px; height: 58px; padding: 15px; }
 .photo button:disabled { color: var(--muted); }
 .photo [role=alert]:empty { display: none; }
+.photo small { text-align: center; color: var(--muted); }
+.photo [role=alert] { margin: 0; color: var(--forest); font: 650 1.25rem var(--display); }
+.photo [role=alert]:not(:empty)::before { content: '✦ '; color: var(--gold); }
+dialog[aria-label="Photo preview"] { position: fixed; inset: 0; margin: auto; }
 .app main { padding-block: clamp(8px, 1.5dvh, 20px); }
 .intro { margin-bottom: clamp(10px, 2dvh, 24px); }
 .item-form {

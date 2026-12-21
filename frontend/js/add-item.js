@@ -1,22 +1,31 @@
-let candidate, approved;
+let candidate, approved, preparing = false;
+const camera = document.querySelector('#camera');
+const upload = document.querySelector('#upload');
 const fileInput = document.querySelector('[type=file]');
 const dialog = document.querySelector('dialog');
 const preview = dialog.querySelector('img');
 const accepted = document.querySelector('#accepted');
 
-document.querySelector('#upload').addEventListener('click', () => fileInput.click());
-fileInput.addEventListener('change', () => {
+upload.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', async () => {
   const file = fileInput.files[0];
-  if (!file) return;
-  candidate = file;
+  if (!file || preparing) return;
   fileInput.value = '';
-  preview.src = URL.createObjectURL(file);
-});
-
-preview.addEventListener('load', () => dialog.showModal());
-preview.addEventListener('error', () => {
-  URL.revokeObjectURL(preview.src);
-  message('Choose a readable image file.', 'Couldn’t open this photo');
+  preparing = upload.disabled = camera.disabled = true;
+  progress('Preparing your photo…');
+  try {
+    candidate = await preparePhoto(file);
+    preview.src = URL.createObjectURL(candidate);
+    await preview.decode();
+    dialog.showModal();
+  } catch (error) {
+    candidate = null;
+    if (preview.src && preview.src !== accepted.src) URL.revokeObjectURL(preview.src);
+    message(error.name==='Error' ? error.message : 'Try a smaller photo or export it as JPEG.', 'Couldn’t open this photo');
+  } finally {
+    preparing = upload.disabled = camera.disabled = false;
+    progress('');
+  }
 });
 
 document.querySelector('#approve').addEventListener('click', () => {
@@ -37,18 +46,18 @@ document.querySelector('#retake').addEventListener('click', () => {
 });
 function render(catalog) {
   const inputs = itemFields($('.item-form'), catalog);
-  fileInput.accept = 'image/png,image/jpeg';
-  action($('button[disabled]'),()=>{
+  action(camera,()=>{
     fileInput.setAttribute('capture','environment');
     fileInput.click();
     fileInput.removeAttribute('capture');
   });
   let pending;
   action($('a.button[href="my-closet.html"]'),async()=>{
+    if (preparing) return;
     if (!pending) {
       const fields = inputs.read();
       if (!approved || !['image/png','image/jpeg'].includes(approved.type) || approved.size>3000000)
-        throw Error('Approve a PNG or JPEG up to 3 MB.');
+        throw Error('Choose and approve a photo up to 10 MB.');
       const post = await api('/uploads','POST',{type:approved.type,...fields});
       const form = new FormData();
       for (const [key,value] of Object.entries(post.fields)) form.append(key,value);

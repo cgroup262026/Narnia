@@ -17,7 +17,13 @@ async function check(file,empty) {
   let loginBody;
 
   w.addEventListener('error',e=>errors.push(e.message));
-  const items = empty?[]:['A','B'].map(id=>({id,name:id,category:'Tops',favorite:true,image:'test.png'}));
+  const ids = file.includes('statistics') ? ['A','B','C'] : ['A','B'];
+  const items = empty?[]:ids.map(id=>({id,name:id,category:'Tops',favorite:true,image:'test.png'}));
+  const periods = {
+    'All Time':{counts:{A:2,B:1,C:1},wears:2},
+    'Last Month':{counts:{},wears:0},
+    'Last 3 Months':{counts:{A:1,B:1},wears:1}
+  };
   const looks = empty?[]:[{ids:['A','B'],occasion:'Work',favorite:true,dates:['2026-01-10']}];
   w.fetch = async (url,init)=>{
     if(url.includes('cognito-idp')) {
@@ -26,7 +32,7 @@ async function check(file,empty) {
     }
     return url.endsWith('recommendations')?
     {ok:false,json:async()=>({error:'Model unavailable'})}:
-    {ok:true,json:async()=>({items,looks,periods:{'All Time':{counts:{},wears:0}},favorites:0,name:'Ann',categories:['Tops'],styles:['Formal'],users:[{name:'Ann'}],logins:1})};
+    {ok:true,json:async()=>({items,looks,periods,favorites:0,name:'Ann',categories:['Tops'],styles:['Formal'],users:[{name:'Ann'}],logins:1})};
   };
   for(const script of d.scripts) {
     const path = new URL(script.src).pathname;
@@ -85,10 +91,23 @@ async function check(file,empty) {
     assert.equal(d.querySelectorAll('[name=season]:checked').length,2);
     assert.equal(d.querySelector('#accepted').hidden,true);
     await save.onclick({preventDefault(){}});
-    assert.match(msg(),/Approve a PNG/);
+    assert.match(msg(),/approve a photo up to 10 MB/);
     assert.equal(calls.length,3);
   }
   if(file.includes('my-closet')) assert.equal(d.querySelectorAll('.grid .product').length,items.length);
+  if(file.includes('statistics')) {
+    const rankings=()=>[...d.querySelectorAll('.columns section')].map(section=>
+      [...section.querySelectorAll('.card strong')].map(el=>el.textContent));
+    assert.deepEqual(rankings(),empty?[[],[]]:[['A','B','C'],[]]);
+    if(!empty) {
+      assert.deepEqual([...d.querySelectorAll('.columns .card p')].map(el=>el.textContent),['2 wears','1 wear','1 wear']);
+      assert.match(d.querySelector('.ranking-empty').textContent,/already in Most Worn/);
+      d.querySelector('[value="Last Month"]').click();
+      assert.deepEqual(rankings(),[[],['C','B','A']]);
+      d.querySelector('[value="Last 3 Months"]').click();
+      assert.deepEqual(rankings(),[['A','B'],['C']]);
+    }
+  }
   if(file.includes('recommendation') && !empty) {
     d.querySelector('[name=occasion]').checked=true;
     d.querySelector('[name=weather]').checked=true;

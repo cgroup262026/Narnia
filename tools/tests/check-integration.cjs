@@ -21,6 +21,7 @@ async function openPage(page,user='one'){
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
   w.HTMLDialogElement.prototype.close=function(){this.open=false};
   w.URL.createObjectURL=()=> 'blob:local-test';
+  w.URL.revokeObjectURL=()=>{};
   w.sessionStorage.idToken=user;
   w.NARNIA={api:root};
   w.fetch=async(url,opts)=>{
@@ -65,9 +66,18 @@ async function add(name,category,file){
   $('[name=color][value=Blue]').checked=true;
   $('[value=Winter]').checked=true;
   const input=$('[type=file]');
-  const image=new win.File([fs.readFileSync('frontend/assets/images/clothing/'+file)],file,{type:'image/png'});
+  const bytes=Uint8Array.from(fs.readFileSync('frontend/assets/images/clothing/'+file));
+  const image=new win.File([bytes],file,{type:'image/png'});
   Object.defineProperty(input,'files',{value:[image]});
+  // jsdom lacks image decoding. Real conversion is covered in the browser tests.
+  image.arrayBuffer=async()=>bytes.buffer;
+  image.slice=(start,end)=>({arrayBuffer:async()=>bytes.buffer.slice(start,end)});
+  Object.defineProperty(win.HTMLImageElement.prototype,'naturalWidth',{value:640});
+  Object.defineProperty(win.HTMLImageElement.prototype,'naturalHeight',{value:640});
+  win.HTMLImageElement.prototype.decode=async()=>{};
   input.dispatchEvent(new win.Event('change'));
+  for (let i=0;i<100 && !$('dialog').open;i++) await pause(10);
+  assert.ok($('dialog').open, $('.narnia-popup p')?.textContent || 'No preview');
   $('#approve').click();
   win.setTimeout=fn=>fn();
   await click('a.button[href="my-closet.html"]');

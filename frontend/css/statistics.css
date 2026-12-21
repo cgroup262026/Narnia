@@ -3,4 +3,14 @@
 section .card { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; padding: 15px; }
 section .button { padding-inline: 10px; }
 .columns h2 { padding-left: 12px; border-left: 3px double var(--gold); }
+.ranking-note, .ranking-empty {
+  background: var(--paper);
+  color: var(--forest);
+  text-align: center;
+  border-radius: 12px;
+  padding: 14px 18px;
+  line-height: 1.5;
+}
+.ranking-note { margin: 0 0 24px; border-block: 1px solid var(--gold); text-wrap: pretty; }
+.ranking-note strong, .ranking-empty { font: 650 1.2rem/1.4 var(--display); }
 .app main section .card { border-width: 0 0 1px; box-shadow: none; border-radius: 12px; }
