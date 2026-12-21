@@ -37,6 +37,10 @@ def prompt(category):
         "Bottoms": "Preserve the waistband, rise, leg shape or skirt silhouette and hem.",
         "Shoes": "Keep the same number of shoes, soles, fastenings and orientation.",
         "Bags": "Preserve all handles, straps, pockets and hardware.",
+        "Scarves": "Preserve the scarf pattern, weave and fringe.",
+        "Hats": "Preserve the crown, brim and stitching.",
+        "Belts": "Keep the buckle, strap and holes visible.",
+        "Sunglasses": "Preserve the frame shape, temples and lens tint.",
     }.get(category, "Preserve the cut, closures, silhouette and length.")
     return ("Create a top-down flat-lay catalog photograph of the exact item in the reference. "
             "Remove the surrounding scene. Smooth distracting folds while keeping the original "

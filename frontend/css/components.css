@@ -78,9 +78,12 @@ input { accent-color: var(--forest); }
 .product img { height: 190px; }
 .product button:not(.heart,.worn) { width: 100%; }
 .caption { display: block; border-top: 1px solid var(--border); padding: 14px 0 2px; margin-top: 14px; font-weight: 600; font-size: .94rem; }
-.outfit { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 65% 35%; height: 210px; }
-.outfit img { height: 100%; min-height: 0; }
-.outfit img:nth-child(2) { grid-area: 1 / 2 / 3; }
+.outfit { display: flex; flex-direction: column; height: 260px; gap: 5px; }
+.outfit-row { display: flex; flex: 1; min-height: 0; gap: 6px; }
+.outfit-row:is(.footwear,.accessory) { flex: .7; }
+.outfit-row img { height: 100%; min-width: 0; flex: 1; object-fit: contain; }
+.saved-note { margin-top: 12px; color: var(--ink); overflow-wrap: anywhere; }
+.saved-note summary { cursor: pointer; color: var(--walnut); font: 650 1.2rem var(--display); padding: 6px; }
 dialog { width: min(450px,94vw); max-height: 92dvh; text-align: center; }
 dialog::backdrop { background: #142b2280; }
 dialog h2 { padding: 5px 40px; }

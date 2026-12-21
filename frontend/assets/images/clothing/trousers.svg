@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 230">
+  <defs>
+    <linearGradient id="twill">
+      <stop stop-color="#14151a"/><stop offset=".22" stop-color="#42444c"/>
+      <stop offset=".5" stop-color="#16171b"/><stop offset=".78" stop-color="#42444c"/><stop offset="1" stop-color="#14151a"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#121318" stroke-width="1.8" fill="url(#twill)" stroke-linejoin="round">
+    <path d="M60 13q50 6 100 0l8 44 9 155-51 4-16-134-16 134-51-4 9-155Z"/>
+    <path d="M58 24q52 6 104 0M78 27 53 55m89-28 25 28M110 28v52m10-52v26q0 10-10 10" fill="none"/>
+    <path d="M83 39 68 209m69-170 15 170M44 205l50 4m32 0 50-4" fill="none" stroke="#676972" opacity=".55"/>
+    <circle cx="110" cy="22" r="3" fill="#e2bd7f"/>
+  </g>
+</svg>

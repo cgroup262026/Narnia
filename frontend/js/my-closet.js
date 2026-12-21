@@ -73,6 +73,13 @@ function render({items,categories,styles}) {
     filters.append(label);
   }
   $('#build').onclick = () => look.showModal();
+  const accessory = $('[data-slot=accessories]',look);
+  const layer = accessory.cloneNode(true);
+  layer.dataset.slot = 'layer';
+  all('span',layer).forEach(span=>span.lastChild.textContent=span.lastChild.textContent.replace('Accessories','Outerwear'));
+  $('[data-slot=bottoms]',look).before(layer);
+  const second = accessory.cloneNode(true);
+  accessory.after(second);
   for (const slot of all('.slot')) {
     const choose = $('.choose',slot), options = $('.options',slot);
     options.replaceChildren();
@@ -81,20 +88,40 @@ function render({items,categories,styles}) {
       choose.setAttribute('aria-expanded',String(open));
     }
     choose.onclick = () => toggle(options.hidden);
+    const clear = document.createElement('button');
+    clear.textContent = 'Remove from look';
+    clear.hidden = true;
+    clear.onclick = ()=>{
+      $('img',choose)?.remove();
+      delete choose.dataset.id;
+      delete choose.dataset.role;
+      all('span',choose).forEach((s,i)=>s.hidden=i!==0);
+      clear.hidden = true;
+      toggle(false);
+    };
+    slot.append(clear);
     for (const item of items) {
-      const type = ({Bottoms:'bottoms',Shoes:'shoes',Bags:'accessories'})[item.category] || 'tops';
+      const role = clothingRole(item);
+      const type = accessoryRoles.has(role) ? 'accessories' :
+        ({bottom:'bottoms',shoes:'shoes',layer:'layer'})[role] || 'tops';
       if (type!==slot.dataset.slot) continue;
       const button = document.createElement('button');
       button.append(photo(item),item.name);
       button.onclick = () => {
+        if (type==='accessories' && all('.choose',look).some(b=>b!==choose && b.dataset.role===role)) {
+          message('Choose two different types of accessories.', 'Already in this look');
+          return;
+        }
         $('img',choose)?.remove();
         choose.prepend(photo(item));
         choose.dataset.id = item.id;
+        choose.dataset.role = role;
+        clear.hidden = false;
         all('span',choose).forEach((s,i)=>s.hidden=i===0);
         toggle(false);
       };
       options.append(button);
-      if (item.id===selected) button.click();
+      if (item.id===selected && slot!==second) button.click();
     }
     if (!options.childElementCount) options.textContent = 'No items available.';
   }

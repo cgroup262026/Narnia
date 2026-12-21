@@ -173,10 +173,42 @@ function favorite(card,item) {
     if (page==='favorites') location.reload();
   });
 }
+const accessoryRoles = new Set(['bag','scarf','hat','belt','sunglasses']);
+function clothingRole(item) {
+  return item.role || ({Tops:'top', Sweaters:'top', Outerwear:'layer', Dresses:'full',
+    Jumpsuits:'full', Bottoms:'bottom', Bags:'bag', Shoes:'shoes', Scarves:'scarf',
+    Hats:'hat', Belts:'belt', Sunglasses:'sunglasses'})[item.category];
+}
 function outfit(card,look,items) {
-  const pieces = look.ids.map(id=>items.find(i=>i.id===id));
-  $('.outfit',card).replaceChildren(...pieces.map(photo));
-  if ($('.caption',card)) $('.caption',card).textContent = pieces.map(i=>i.name).join(' · ');
+  const rows = [[],[],[],[]];
+  for (const id of look.ids) {
+    const item = items.find(i=>i.id===id);
+    const role = clothingRole(item);
+    const row = role==='shoes' ? 3 : accessoryRoles.has(role) ? 2 : role==='bottom' ? 1 : 0;
+    if (role==='layer' || accessoryRoles.has(role)) rows[row].push(item);
+    else rows[row].unshift(item);
+  }
+  $('.outfit',card).replaceChildren(...rows.flatMap((pieces,index)=>{
+    if (!pieces.length) return [];
+    const row = document.createElement('div');
+    row.className = 'outfit-row';
+    if (index===3) row.classList.add('footwear');
+    if (index===2) row.classList.add('accessory');
+    row.append(...pieces.map(photo));
+    return [row];
+  }));
+  const caption = $('.caption',card);
+  if (caption) {
+    caption.textContent = rows.flat().map(i=>i.name).join(' · ');
+    if (look.explanation) {
+      const note = document.createElement('details');
+      note.className = 'saved-note';
+      const title = document.createElement('summary');
+      title.textContent = 'Stylist’s note';
+      note.append(title, look.explanation);
+      caption.before(note);
+    }
+  }
   for (const [selector,field] of [['.heart','favorite'],['.worn','worn']]) {
     const button = $(selector,card);
     if (!button) continue;
@@ -184,7 +216,9 @@ function outfit(card,look,items) {
     const update = () => button.setAttribute('aria-pressed',String(pressed()));
     update();
     action(button,async()=>{
-      Object.assign(look,await api(field==='worn'?'/history':'/looks','POST',{ids:look.ids,occasion:look.occasion,[field]:!pressed()}));
+      const body = {ids:look.ids, occasion:look.occasion, [field]:!pressed()};
+      if (look.explanation && body[field]) body.explanation = look.explanation;
+      Object.assign(look,await api(field==='worn'?'/history':'/looks','POST',body));
       update();
       if (page==='favorites' && !look.favorite) location.reload();
     });

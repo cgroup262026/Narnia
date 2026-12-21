@@ -23,7 +23,7 @@ with mock_aws():
     app.system.put_item(Item=app.key("SYSTEM","blocked#blocked-user"))
     call("blocked-user",status=403)
     for u in ("one","two"):
-        app.items.put_item(Item=dict(app.key(u,"item#"+u*11),data={"name":u},product=u))
+        app.items.put_item(Item=dict(app.key(u,"item#"+u*11),data={"name":u,"category":"Bottoms"},product=u))
     for u in ("one","two"):
         assert [i["name"] for i in call(u)["items"]]==[u]
     print("Wardrobe isolation OK")
@@ -92,10 +92,51 @@ with mock_aws():
         assert [periods[k]["wears"] for k in ("This Month","Last Month","Last 3 Months","All Time")] == [1,1,3,4]
         assert periods["All Time"]["counts"] == {i:4 for i in ids}
     prefs=dict(occasion="Work",weather="Cold")
-    with patch("models.recommend",return_value=[dict(ids=ids,explanation="Nice")]) as rec:
-        assert call("one","POST","/recommendations",prefs)["looks"][0]["ids"]==ids
+    with patch("models.recommend",return_value=[dict(ids=["1","2"],explanation="Nice")]) as rec:
+        assert call("one","POST","/recommendations",prefs)["looks"][0]["ids"]==ids[::-1]
         rec.return_value=[dict(ids=[job,"two"*11],explanation="Bad")]
         call("one","POST","/recommendations",prefs,502)
+    def closet(user, *categories):
+        for index,category in enumerate(categories,1):
+            app.items.put_item(Item=dict(app.key(user,"item#test"+str(index)),
+                                         data=dict(name=category,category=category),product="sample"))
+    with patch("models.recommend") as rec, patch("recommendation.reserve") as reserve:
+        for category in ("Shoes","Tops","Bottoms","Bags","Outerwear"):
+            closet(category,category,category)
+            call(category,"POST","/recommendations",{},400)
+        reserve.assert_not_called()
+        rec.assert_not_called()
+        closet("solo","Dresses")
+        rec.return_value = dict(ids=[1],explanation="One piece")
+        solo = call("solo","POST","/recommendations")["looks"][0]
+        assert solo["ids"]==["test1"]
+        call("solo","POST","/history",dict(solo,worn=True))
+        assert call("solo",path="/history")["looks"][0]["explanation"]=="One piece"
+        closet("five","Shoes","Bottoms","Outerwear","Tops","Bags","Sweaters","Shoes","Jumpsuits","Bottoms")
+        def suggestion(*ids):
+            return dict(ids=list(ids),explanation="Style advice")
+        rec.return_value = [suggestion(4,2),suggestion(1,4,6,2),suggestion(1,4,2,9),
+                            suggestion(1,7,4,2),suggestion(8,1,2),suggestion(8,1),
+                            suggestion(1,2,3,4,5),suggestion(5,4,3,2,1)]
+        result = call("five","POST","/recommendations",dict(item="test4"))["looks"]
+        assert len(result)==1 and result[0]["ids"]==["test4","test3","test2","test5","test1"]
+        assert rec.call_args.args[1]=={"item":"4"}
+        call("five","POST","/looks",dict(result[0],favorite=True))
+        call("five","POST","/history",dict(ids=result[0]["ids"],worn=True))
+        for path in ("/favorites","/history"):
+            assert call("five",path=path)["looks"][0]["explanation"]=="Style advice"
+        rec.return_value = [suggestion(8,1),suggestion(2,1,4)]
+        assert len(call("five","POST","/recommendations",dict(weather="Cold"))["looks"])==2
+        closet("six","Tops","Bottoms","Outerwear","Shoes","Scarves","Hats","Belts","Scarves","Sunglasses")
+        rec.return_value = [suggestion(1,2,4,5,6,7),suggestion(1,2,4,5,8),
+                            suggestion(1,2,3,4,5,6,7),suggestion(4,6,3,2,1,5)]
+        result = call("six","POST","/recommendations")["looks"]
+        assert len(result)==1 and result[0]["ids"]==["test1","test3","test2","test5","test6","test4"]
+        call("six","POST","/looks",dict(result[0],favorite=True))
+        call("six","POST","/history",dict(result[0],worn=True))
+        for invalid in ([1,2,4,5,8],[1,2,4,5,6,7],[1,2,3,4,5,6,9]):
+            call("six","POST","/looks",dict(ids=["test"+str(i) for i in invalid],favorite=True),400)
+    print("Optional preferences, outfit validation, ordering and stylist notes OK")
     call("one","DELETE","/items/"+job)
     assert not call("one",path="/looks")["looks"]
     assert not list(app.rows("one","wear#"))
@@ -171,6 +212,8 @@ with mock_aws():
         content=client.converse.call_args.kwargs["messages"][0]["content"]
         assert len(content)==1 and fields["season"] in content[0]["text"]
     with patch("app.boto3.client"):
+        app.categories.put_item(Item=dict(app.key("SYSTEM","catalog"),data=dict(categories=["Custom","Hats"],styles=["Custom"])))
+        assert app.catalog()==dict(categories=["Custom","Hats","Scarves","Belts","Sunglasses"],styles=["Custom"])
         values={"categories":["Tops"],"styles":["Casual"]}
         call("one","POST","/admin",values,groups="[Admins]")
         assert call("one",path="/catalog")["categories"]==["Tops"]

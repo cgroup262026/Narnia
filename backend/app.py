@@ -3,6 +3,8 @@ import logging
 import os
 from functools import partial
 
+from styling import NEW_ACCESSORIES, role
+
 import boto3
 from boto3.dynamodb.conditions import Key
 from botocore.config import Config
@@ -27,7 +29,7 @@ bucket = os.environ["BUCKET"]
 log = logging.getLogger()
 log.setLevel(logging.INFO)
 DEFAULTS = {
-    "categories": "Tops Bottoms Dresses Jumpsuits Outerwear Sweaters Shoes Bags Activewear".split(),
+    "categories": "Tops Bottoms Dresses Jumpsuits Outerwear Sweaters Shoes Bags Activewear".split() + list(NEW_ACCESSORIES),
     "styles": "Casual Classic Elegant Formal Minimalist Streetwear Sporty Vintage Bohemian".split() + ["Business Casual"]
 }
 
@@ -63,7 +65,16 @@ def rows(user, prefix):
 
 
 def catalog():
-    return read("SYSTEM", "catalog").get("data", DEFAULTS)
+    record = read("SYSTEM", "catalog")
+    if not record:
+        return DEFAULTS
+    data = record["data"]
+    # Extend previous catalogs until an admin explicitly saves the new list.
+    if not record.get("accessoriesAdded"):
+        names = {name.strip().lower() for name in data["categories"]}
+        additions = [name for name in NEW_ACCESSORIES if name.lower() not in names]
+        return dict(data, categories=data["categories"] + additions)
+    return data
 
 
 GARMENT_FIELDS = ("name", "category", "color", "style", "season")
@@ -72,7 +83,7 @@ GARMENT_FIELDS = ("name", "category", "color", "style", "season")
 def garment(row):
     data = row["data"]
     return dict({k: data[k] for k in GARMENT_FIELDS if k in data},
-                id=row["sk"][5:], favorite=data.get("favorite", False))
+                id=row["sk"][5:], role=role(data), favorite=data.get("favorite", False))
 
 
 def route(action, event):
@@ -116,10 +127,14 @@ def string(value, length=80):
 
 
 def valid_ids(user, ids):
-    require(isinstance(ids, list) and 2 <= len(ids) <= 4, "Choose 2ג€“4 items")
+    require(isinstance(ids, list) and 1 <= len(ids) <= 6, "Choose up to six items")
+    roles = []
     for item in ids:
-        require(read(user, "item#" + string(item)), "Unknown garment", 404)
+        row = read(user, "item#" + string(item))
+        require(row, "Unknown garment", 404)
+        roles.append(role(row["data"]))
     require(len(set(ids)) == len(ids))
+    return roles
 
 
 def remove(user, record):

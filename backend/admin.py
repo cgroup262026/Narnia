@@ -35,7 +35,7 @@ def admin(user, method, body):
         for values in body.values():
             require(isinstance(values, list) and 1 <= len(values) <= 50)
             require(len({string(v) for v in values}) == len(values))
-        categories.put_item(Item=dict(key("SYSTEM","catalog"),data=body))
+        categories.put_item(Item=dict(key("SYSTEM","catalog"),data=body,accessoriesAdded=True))
         return {}
     target = string(body.get("id"))
     require(target != user and re.fullmatch("[0-9a-f-]{36}",target))

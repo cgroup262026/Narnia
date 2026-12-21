@@ -5,6 +5,7 @@ import uuid
 from datetime import datetime, timezone
 
 from app import db, history, items, key, outfits, read, require, rows, string, valid_ids
+from styling import within_limits
 
 
 def saved_looks(user, owned):
@@ -21,12 +22,18 @@ def list_looks(user):
 
 def save(user, body):
     ids = body.get("ids")
-    valid_ids(user, ids)
+    roles = valid_ids(user, ids)
     occasion = string(body.get("occasion", "Casual"))
     ident = hashlib.sha256(json.dumps([sorted(ids), occasion]).encode()).hexdigest()
     record = "look#" + ident
     row = read(user, record)
+    if not row:
+        require(len(ids) > 1 or roles == ["full"], "Choose a complete look or a dress or jumpsuit.")
+        require(within_limits([r for r in roles if r]),
+                "Choose one item per clothing role and up to two different accessories.")
     data = row.get("data", dict(ids=ids, occasion=occasion, favorite=False))
+    if "explanation" in body:
+        data["explanation"] = string(body["explanation"], 500)
     dates = set(read(user, "wear#" + ident).get("dates", []))
     if "favorite" in body:
         require(isinstance(body["favorite"], bool))

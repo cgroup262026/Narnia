@@ -18,6 +18,27 @@
     looks:[{ids:['0','1','2'],occasion:'Casual',dates:[today],favorite:true}]
   };
   const save=()=>{sessionStorage.demoState=JSON.stringify(state)};
+  if (!state.accessoriesAdded) {
+    for(const name of ['Scarves','Hats','Belts','Sunglasses']) {
+      if(!state.categories.includes(name)) state.categories.push(name);
+    }
+    state.accessoriesAdded = true;
+    save();
+  }
+  if (!state.extraGarmentsAdded) {
+    const additions = [
+      ['dress', 'Emerald dress', 'Dresses', 'Green', 'Elegant', 'Spring, Summer', '/assets/images/clothing/dress.svg'],
+      ['scarf', 'Blue scarf', 'Scarves', 'Blue', 'Classic', 'Fall, Winter', '/assets/images/clothing/scarf.svg'],
+      ['shirt', 'White button-down', 'Tops', 'White', 'Formal', 'Spring, Fall', '/assets/images/clothing/shirt.svg'],
+      ['trousers', 'Tailored trousers', 'Bottoms', 'Black', 'Classic', 'Fall, Winter', '/assets/images/clothing/trousers.svg'],
+      ['flats', 'Ballet flats', 'Shoes', 'Pink', 'Elegant', 'Spring, Summer', '/assets/images/clothing/flat.svg']
+    ];
+    for (const [id,name,category,color,style,season,image] of additions) {
+      state.items.push({id:'demo-'+id,name,category,color,style,season,image,favorite:false});
+    }
+    state.extraGarmentsAdded = true;
+    save();
+  }
   let draft;
   const respond=data=>({ok:true,status:200,json:async()=>data});
   window.fetch=async(url,opts={})=>{
@@ -71,16 +92,30 @@
     if((route==='looks'||route==='history') && opts.method==='POST'){
       let look=state.looks.find(x=>x.occasion===body.occasion && x.ids.length===body.ids.length && x.ids.every(v=>body.ids.includes(v)));
       if(!look) state.looks.push(look={ids:body.ids,occasion:body.occasion,dates:[]});
+      if(body.explanation) look.explanation=body.explanation;
       if('favorite' in body) look.favorite=body.favorite;
       if('worn' in body) look.dates=body.worn?[today]:[];
       save(); return respond(look);
     }
     if(route==='recommendations'){
-      const pool=state.items.map(x=>x.id).filter(x=>x!==body.item);
-      const looks=pool.slice(0,3).map((_,i)=>({
-        ids:[...(body.item?[body.item]:[]),...pool.slice(i),...pool.slice(0,i)].slice(0,Math.min(3,state.items.length-1<2?2:state.items.length-1)),
-        explanation:'Local demo outfit · AI is offline.'
-      }));
+      const pick=role=>{
+        const matching=state.items.filter(item=>clothingRole(item)===role);
+        return matching.find(item=>item.id===body.item) || matching[0];
+      };
+      const bases=[[pick('top'),pick('bottom')],[pick('full')]].filter(parts=>parts.every(Boolean));
+      const extras=[...accessoryRoles].map(pick).filter(Boolean);
+      const accessory=extras.find(item=>item.id===body.item) || pick('bag');
+      const looks=[];
+      for(const base of bases) {
+        for(const layer of [null,pick('layer')]) {
+          const ids=[...base,layer,accessory,pick('shoes')].filter(Boolean).map(item=>item.id);
+          if(body.item && !ids.includes(body.item)) continue;
+          if(!looks.some(look=>String(look.ids)===String(ids)))
+            looks.push({ids,explanation:'Local demo outfit · AI is offline.'});
+        }
+      }
+      if(!looks.length) throw Error('Add a top and bottom, or a dress or jumpsuit.');
+      looks.splice(3);
       return respond({looks});
     }
     if(route==='admin' && opts.method==='POST'){

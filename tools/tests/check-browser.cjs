@@ -71,14 +71,22 @@ const [site,api]=process.argv.slice(2);
     await p.click('#item-editor .button:not(#cancel-edit)');
     await p.locator('.grid .product').filter({hasText:'Blue shirt'}).waitFor();
     await go('recommendation');
-    for(const key of ['occasion','weather'])await p.locator('label').filter({has:p.locator('[name='+key+']')}).first().click();
+    for(const key of ['occasion','weather']) {
+      await p.locator('label').filter({has:p.locator('[name='+key+']')}).first().click();
+      await p.click('.clear-choice:visible');
+      assert.equal(await p.locator('[name='+key+']:checked').count(),0);
+    }
     await p.click('.recommendation .button');
     await p.waitForSelector('.example .worn');
+    assert.equal(await p.textContent('#explanation'),'Test outfit');
+    assert.deepEqual(await p.locator('.outfit img').evaluateAll(imgs=>imgs.map(i=>i.alt)),['Blue shirt','Jeans']);
     await p.click('.example .worn');
     await p.waitForSelector('.example .worn[aria-pressed=true]');
     await p.setViewportSize({width:390,height:844});
     await go('history');
     await p.waitForSelector('.grid .product');
+    await p.click('.saved-note summary');
+    assert.match(await p.innerText('.saved-note'),/Test outfit/);
     await go('my-closet');
     await p.click('[aria-label="Delete Jeans"]');
     await p.click('#confirm-delete');
