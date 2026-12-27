@@ -4,3 +4,4 @@ __pycache__/
 samconfig.toml
 .venv/
 node_modules/
+.vs/
